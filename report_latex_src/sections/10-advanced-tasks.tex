@@ -1,0 +1,61 @@
+%==================== NÂNG CAO ====================
+\chapter{Nhiệm vụ nâng cao}
+
+\section{N1 -- IP SLA và object tracking trên D1}
+\subsection{Mục tiêu}
+Floating static thông thường chỉ phát hiện được khi next hop trực tiếp mất khả năng truy cập. IP SLA chủ động gửi ICMP echo tới một địa chỉ xa qua C1, còn track điều khiển việc cài default route chính. Khi đường xa hỏng dù L10 vẫn up, D1 có thể chuyển sang B2.
+
+\begin{lstlisting}
+! Cú pháp tham khảo, kiểm tra lại theo IOS c2691 đang dùng
+ip sla 10
+ icmp-echo 10.74.34.18 source-interface FastEthernet0/0
+ frequency 5
+ip sla schedule 10 life forever start-time now
+track 10 ip sla 10 reachability
+!
+no ip route 0.0.0.0 0.0.0.0 10.74.34.37
+ip route 0.0.0.0 0.0.0.0 10.74.34.37 track 10
+ip route 0.0.0.0 0.0.0.0 10.74.34.41 200
+\end{lstlisting}
+
+\noindent Nếu IOS chỉ hỗ trợ cú pháp \cmd{ip sla monitor}, nhóm thay lệnh tương ứng và ghi rõ phiên bản IOS. Địa chỉ đích SLA phải được chọn sao cho kiểm tra đúng ``lỗi ở xa'' mà nhóm muốn phát hiện.
+\placeholder{Bằng chứng N1 -- show ip sla statistics, show track và thử tắt L10 chỉ ở C1}
+
+\section{N3 -- Giảm timer BGP trên L4}
+Hai đầu L4 đặt keepalive 10 giây và hold time 30 giây. Nhóm lặp lại F4 khi chỉ tắt một đầu, sau đó so sánh thời gian với cấu hình timer mặc định.
+
+\begin{lstlisting}
+! A2-7434
+router bgp 64634
+ neighbor 10.74.34.14 timers 10 30
+
+! B1-7434
+router bgp 64734
+ neighbor 10.74.34.13 timers 10 30
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\caption{So sánh thời gian hội tụ BGP trước và sau N3}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Trường hợp} & \textbf{Keepalive/Hold} & \textbf{Hội tụ (s)} & \textbf{Mất gói} \\
+\midrule
+Trước N3 & [CHÈN] & [CHÈN] & [CHÈN] \\
+Sau N3 & 10/30 & [CHÈN] & [CHÈN] \\
+\bottomrule
+\end{tabular}
+\end{table}
+\placeholder{Bằng chứng N3 -- neighbor timers và kết quả làm lại F4}
+
+\section{N6 -- Phân tích gói tin bằng Wireshark}
+Nhóm bắt gói trên L4 để quan sát BGP và trên L1 để quan sát RIPv2. Bộ lọc hiển thị gợi ý là \code{bgp} và \code{rip}. Phân tích cần chỉ ra:
+\begin{itemize}
+  \item BGP OPEN: phiên bản, My AS, Hold Time và BGP Identifier.
+  \item BGP UPDATE: NLRI, thuộc tính AS\_PATH và NEXT\_HOP.
+  \item BGP KEEPALIVE: vai trò duy trì phiên.
+  \item RIPv2: địa chỉ multicast đích \code{224.0.0.9}, UDP port 520 và các route entry.
+\end{itemize}
+
+\placeholder[6cm]{Bằng chứng N6.1 -- Gói BGP OPEN/UPDATE/KEEPALIVE trên L4}
+\placeholder[6cm]{Bằng chứng N6.2 -- Gói RIPv2 trên L1}

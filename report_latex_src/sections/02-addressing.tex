@@ -1,0 +1,53 @@
+%==================== KẾ HOẠCH ĐỊA CHỈ ====================
+\chapter{Kế hoạch địa chỉ và kết nối}
+
+\section{Bảng địa chỉ 11 liên kết}
+\begin{longtable}{@{}cllll@{}}
+\caption{Địa chỉ các liên kết point-to-point}\label{tab:links}\\
+\toprule
+\textbf{Link} & \textbf{Đầu 1} & \textbf{Đầu 2} & \textbf{Mạng /30} & \textbf{Chức năng} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Link} & \textbf{Đầu 1} & \textbf{Đầu 2} & \textbf{Mạng /30} & \textbf{Chức năng} \\
+\midrule
+\endhead
+L1 & A1 Fa0/0: .1 & A2 Fa0/0: .2 & 10.74.34.0/30 & RIPv2 \\
+L2 & A1 Fa0/1: .5 & A3 Fa0/0: .6 & 10.74.34.4/30 & RIPv2 \\
+L3 & A2 Fa0/1: .9 & A3 Fa0/1: .10 & 10.74.34.8/30 & RIPv2 \\
+L4 & A2 Fa1/0: .13 & B1 Fa0/0: .14 & 10.74.34.12/30 & eBGP A--B \\
+L5 & A3 Fa1/0: .17 & C1 Fa0/1: .18 & 10.74.34.16/30 & eBGP A--C \\
+L6 & B1 Fa0/1: .21 & B2 Fa0/0: .22 & 10.74.34.20/30 & OSPF \\
+L7 & B2 Fa0/1: .25 & B3 Fa0/0: .26 & 10.74.34.24/30 & OSPF \\
+L8 & B1 Fa1/0: .29 & B3 Fa0/1: .30 & 10.74.34.28/30 & OSPF \\
+L9 & B3 Fa1/0: .33 & C1 Fa0/0: .34 & 10.74.34.32/30 & eBGP B--C \\
+L10 & C1 Fa1/0: .37 & D1 Fa0/0: .38 & 10.74.34.36/30 & Static chính \\
+L11 & B2 Fa1/0: .41 & D1 Fa0/1: .42 & 10.74.34.40/30 & Static dự phòng \\
+\bottomrule
+\end{longtable}
+
+\noindent Trong bảng, ký hiệu ``.13'' ở L4 được hiểu đầy đủ là \code{10.74.34.13/30}. Router ghi trước trong đề nhận địa chỉ usable đầu tiên, router ghi sau nhận địa chỉ usable thứ hai.
+
+\section{Loopback và LAN}
+\begin{table}[H]
+\centering
+\caption{Địa chỉ Loopback0 và Loopback1}
+\begin{tabularx}{\textwidth}{@{}cllX@{}}
+\toprule
+\textbf{Router} & \textbf{Hostname} & \textbf{Loopback0 /32} & \textbf{Loopback1 /26} \\
+\midrule
+A1 & A1-7434 & 10.174.34.1 & 10.174.134.1 (LAN-A: .0/26) \\
+A2 & A2-7434 & 10.174.34.2 & --- \\
+A3 & A3-7434 & 10.174.34.3 & --- \\
+B1 & B1-7434 & 10.174.34.4 & --- \\
+B2 & B2-7434 & 10.174.34.5 & 10.174.134.65 (LAN-B: .64/26) \\
+B3 & B3-7434 & 10.174.34.6 & --- \\
+C1 & C1-7434 & 10.174.34.7 & 10.174.134.129 (LAN-C: .128/26) \\
+D1 & D1-7434 & 10.174.34.8 & 10.174.134.193 (LAN-D: .192/26) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{notebox}{Quy ước lưu bằng chứng}
+Mỗi ảnh chụp cần hiển thị đầy đủ prompt có hostname gắn mã \code{-7434}. Output dạng văn bản nên dùng font monospace, giữ nguyên nội dung, đồng thời ghi chú router và lệnh đã chạy. Không thay số liệu đo hoặc trạng thái giao thức bằng dữ liệu giả định.
+\end{notebox}

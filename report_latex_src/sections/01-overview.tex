@@ -1,0 +1,24 @@
+%==================== MỞ ĐẦU ====================
+\chapter{Tổng quan đồ án}
+
+\section{Mục tiêu}
+Bài thực hành xây dựng một mô hình Internet thu nhỏ gồm tám router Cisco c2691 trên GNS3. Mạng sử dụng đồng thời định tuyến tĩnh, RIPv2, OSPF và BGP; đồng thời áp dụng chính sách lựa chọn đường đi, kiểm tra sự cố và đo thời gian hội tụ. Báo cáo này mô tả thiết kế của nhóm 7434, phương pháp cấu hình và các bằng chứng kiểm chứng tương ứng.
+
+\section{Thông tin và cách tính mã nhóm}
+MSSV nhỏ nhất trong nhóm là 24127434, do đó bốn chữ số cuối tạo thành mã nhóm
+\[
+  K = 7434,\qquad X = 74,\qquad Y = 34.
+\]
+Các địa chỉ và số AS được suy ra như sau:
+\begin{itemize}
+  \item Dải cho 11 liên kết: \code{10.74.34.0/24}, chia thành các mạng /30.
+  \item Loopback0: \code{10.174.34.n/32}, với $n$ là số thứ tự router.
+  \item Dải LAN: \code{10.174.134.0/24}, chia thành bốn mạng /26.
+  \item Số AS: AS A = 64634, AS B = 64734, AS C = 64834.
+  \item Hostname có dạng \code{<tên-router>-7434}.
+\end{itemize}
+
+\section{Kiến trúc định tuyến}
+AS A là khách hàng multihomed, chạy RIPv2 nội bộ và kết nối với hai nhà cung cấp B, C. AS B chạy OSPF và đóng vai trò transit. AS C là ISP một router. D1 là khách hàng không chạy giao thức định tuyến động, sử dụng tuyến mặc định chính qua C1 và tuyến dự phòng qua B2.
+
+\placeholder[7cm]{Hình 1 -- Sơ đồ topology GNS3 hoàn chỉnh của nhóm 7434}

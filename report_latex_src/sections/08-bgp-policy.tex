@@ -1,0 +1,44 @@
+%==================== PHẦN E ====================
+\chapter{Phần E -- Chính sách BGP cho AS A}
+
+\section{Mục tiêu chính sách}
+AS A phải ưu tiên ISP B cho lưu lượng đi ra và khiến các AS khác ưu tiên đi vào AS A qua ISP B. Đồng thời, AS A chỉ được quảng bá LAN-A, không được trở thành transit giữa B và C.
+
+\section{Lưu lượng đi ra}
+Tại A2, route-map áp dụng inbound cho neighbor B1 đặt Local Preference bằng 200. Giá trị mặc định của đường học từ C ở A3 là 100, nên toàn AS A ưu tiên các route đi qua B sau khi trao đổi iBGP.
+
+\begin{lstlisting}
+! A2-7434
+route-map FROM-B permit 10
+ set local-preference 200
+router bgp 64634
+ neighbor 10.74.34.14 route-map FROM-B in
+\end{lstlisting}
+
+\section{Lưu lượng đi vào và chống transit}
+A3 prepend AS 64634 khi quảng bá LAN-A sang C1, làm AS\_PATH qua C dài hơn đường qua B. Prefix-list chỉ cho phép LAN-A được quảng bá ra từng ISP; nhờ đó các route học từ ISP này không bị truyền sang ISP kia.
+
+\begin{lstlisting}
+! Dùng trên A2 và A3 để chỉ quảng bá LAN-A
+ip prefix-list OWN-LAN seq 5 permit 10.174.134.0/26
+
+! A2-7434
+router bgp 64634
+ neighbor 10.74.34.14 prefix-list OWN-LAN out
+
+! A3-7434
+route-map TO-C permit 10
+ match ip address prefix-list OWN-LAN
+ set as-path prepend 64634 64634 64634
+router bgp 64634
+ neighbor 10.74.34.18 route-map TO-C out
+\end{lstlisting}
+
+\begin{notebox}{Điểm cần đối chiếu khi chụp bằng chứng}
+Sau khi áp chính sách, ký hiệu best path trong bảng BGP của A2/A3 phải phù hợp với đường qua B. Output \cmd{advertised-routes} của hai router biên chỉ được chứa LAN-A. Traceroute hai chiều cần được giải thích theo từng hop thực tế, không chỉ dựa vào cấu hình dự kiến.
+\end{notebox}
+
+\placeholder{Bằng chứng E.1 -- show ip bgp trên A2 và A3 trước chính sách}
+\placeholder{Bằng chứng E.2 -- show ip bgp trên A2 và A3 sau chính sách}
+\placeholder{Bằng chứng E.3 -- Traceroute LAN-A tới LAN-C và chiều ngược lại}
+\placeholder{Bằng chứng E.4 -- advertised-routes trên A2 và A3}

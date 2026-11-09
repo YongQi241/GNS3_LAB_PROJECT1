@@ -1,0 +1,116 @@
+% !TeX program = xelatex
+% Báo cáo mẫu Đồ án Internet Routing — CSC11004
+% Nhóm K=7434. Biên dịch hai lần bằng XeLaTeX để cập nhật mục lục.
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.8cm,right=2.2cm]{geometry}
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+% Dùng font có sẵn trên Windows để tránh phụ thuộc gói font MiKTeX bổ sung.
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.82]
+\usepackage[vietnamese]{babel}
+\usepackage{microtype}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs,longtable,tabularx,array,multirow}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{hyperref}
+
+\definecolor{primary}{HTML}{174A7E}
+\definecolor{accent}{HTML}{D97706}
+\definecolor{lightblue}{HTML}{EAF2F8}
+\definecolor{lightgray}{HTML}{F4F6F7}
+\definecolor{darkgray}{HTML}{374151}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  citecolor=primary,
+  pdftitle={Báo cáo Đồ án Internet Routing -- Nhóm 7434},
+  pdfauthor={Trần Thiên Phú; Đỗ Vĩnh Kỳ}
+}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14.5pt}
+\fancyhf{}
+\fancyhead[L]{\small CSC11004 -- Internet Routing}
+\fancyhead[R]{\small Nhóm 7434}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\chapter}[display]
+  {\bfseries\color{primary}}{\filleft\Large\chaptername\ \thechapter}
+  {0.5ex}{\titlerule\vspace{1ex}\filright\Huge}
+\titleformat{\section}{\Large\bfseries\color{primary}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{darkgray}}{\thesubsection}{0.7em}{}
+
+\setlist[itemize]{leftmargin=1.5em,itemsep=0.25em}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=0.25em}
+\renewcommand{\arraystretch}{1.18}
+
+\lstdefinestyle{ios}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{lightgray},
+  frame=single,
+  rulecolor=\color{gray!45},
+  breaklines=true,
+  keepspaces=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  xleftmargin=0.4em,
+  framexleftmargin=0.4em
+}
+\lstset{style=ios}
+
+\newtcolorbox{evidencebox}[1]{
+  enhanced,breakable,colback=accent!4,colframe=accent,
+  title={#1},fonttitle=\bfseries,boxrule=0.8pt,arc=1mm
+}
+\newtcolorbox{notebox}[1]{
+  enhanced,breakable,colback=lightblue,colframe=primary,
+  title={#1},fonttitle=\bfseries,boxrule=0.8pt,arc=1mm
+}
+\newcommand{\placeholder}[2][5cm]{%
+  \begin{evidencebox}{#2}
+  \centering\vspace{#1}
+  \textbf{[CHÈN OUTPUT/ẢNH CHỤP THẬT TẠI ĐÂY]}\\[0.4em]
+  \small Không dùng dữ liệu minh họa thay cho kết quả lấy từ project của nhóm.
+  \vspace{0.6cm}
+  \end{evidencebox}}
+\newcommand{\cmd}[1]{\texttt{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% Search both when compiling from this directory or the repository root.
+\makeatletter
+\def\input@path{{sections/}{report_latex_src/sections/}}
+\makeatother
+
+\input{00-cover}
+\input{01-overview}
+\input{02-addressing}
+\input{03-basic-configuration}
+\input{04-static-routing}
+\input{05-ripv2}
+\input{06-ospf}
+\input{07-bgp}
+\input{08-bgp-policy}
+\input{09-failure-testing}
+\input{10-advanced-tasks}
+\input{11-evaluation}
+
+\end{document}

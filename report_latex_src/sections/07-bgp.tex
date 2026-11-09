@@ -1,0 +1,70 @@
+%==================== PHẦN D ====================
+\chapter{Phần D -- BGP}
+
+\section{Quan hệ BGP}
+Ba phiên eBGP được thiết lập trên L4 (A2--B1), L5 (A3--C1) và L9 (B3--C1) bằng địa chỉ trực tiếp của liên kết. Trong AS A, A2 và A3 tạo một phiên iBGP. Trong AS B, B1, B2, B3 tạo full mesh iBGP. Các phiên iBGP dùng Loopback0 và \cmd{update-source Loopback0}; RIPv2 hoặc OSPF cung cấp khả năng đi đến các địa chỉ loopback này.
+
+\begin{table}[H]
+\centering
+\caption{Các phiên BGP cần thiết lập}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Loại} & \textbf{Router 1} & \textbf{Router 2} & \textbf{Địa chỉ hai đầu} \\
+\midrule
+eBGP & A2 (64634) & B1 (64734) & 10.74.34.13 / .14 \\
+eBGP & A3 (64634) & C1 (64834) & 10.74.34.17 / .18 \\
+eBGP & B3 (64734) & C1 (64834) & 10.74.34.33 / .34 \\
+iBGP & A2 & A3 & 10.174.34.2 / .3 \\
+iBGP & B1 & B2 & 10.174.34.4 / .5 \\
+iBGP & B1 & B3 & 10.174.34.4 / .6 \\
+iBGP & B2 & B3 & 10.174.34.5 / .6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Xử lý NEXT\_HOP}
+Nhóm sử dụng \cmd{next-hop-self} trên các phiên iBGP. Khi một router biên học prefix từ eBGP rồi quảng bá qua iBGP, next hop được đổi thành Loopback0 của chính router biên. Router nội bộ có route IGP đến Loopback0 nên có thể chuyển tiếp gói tin đúng cách. Phương án này tránh phải đưa các mạng liên-AS vào IGP.
+
+\begin{lstlisting}
+! Ví dụ A2-7434
+router bgp 64634
+ no synchronization
+ neighbor 10.74.34.14 remote-as 64734
+ neighbor 10.174.34.3 remote-as 64634
+ neighbor 10.174.34.3 update-source Loopback0
+ neighbor 10.174.34.3 next-hop-self
+ network 10.174.134.0 mask 255.255.255.192
+\end{lstlisting}
+
+\section{Quảng bá bốn LAN}
+Chỉ bốn prefix sau được đưa vào BGP:
+\begin{itemize}
+  \item LAN-A \code{10.174.134.0/26}: quảng bá tại A2 và A3.
+  \item LAN-B \code{10.174.134.64/26}: quảng bá tại B2.
+  \item LAN-C \code{10.174.134.128/26}: quảng bá tại C1.
+  \item LAN-D \code{10.174.134.192/26}: quảng bá tại C1 và B2 dựa trên static route đã có.
+\end{itemize}
+Các Loopback0 và mạng liên kết không được khai báo bằng lệnh \cmd{network} trong BGP.
+
+\section{Kiểm chứng}
+\placeholder{Bằng chứng D.1 -- show ip bgp summary trên A2, A3, B1, B2, B3, C1}
+\placeholder{Bằng chứng D.2 -- show ip bgp trên A3-7434 và B2-7434}
+
+\begin{table}[H]
+\centering
+\caption{Kiểm tra kết nối giữa mọi cặp LAN}
+\begin{tabular}{@{}cllc@{}}
+\toprule
+\textbf{STT} & \textbf{Nguồn} & \textbf{Đích} & \textbf{Kết quả} \\
+\midrule
+1 & LAN-A (10.174.134.1) & LAN-B (10.174.134.65) & [CHÈN] \\
+2 & LAN-A (10.174.134.1) & LAN-C (10.174.134.129) & [CHÈN] \\
+3 & LAN-A (10.174.134.1) & LAN-D (10.174.134.193) & [CHÈN] \\
+4 & LAN-B (10.174.134.65) & LAN-C (10.174.134.129) & [CHÈN] \\
+5 & LAN-B (10.174.134.65) & LAN-D (10.174.134.193) & [CHÈN] \\
+6 & LAN-C (10.174.134.129) & LAN-D (10.174.134.193) & [CHÈN] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{Bằng chứng D.3 -- Ping 6 cặp LAN với source Loopback1}

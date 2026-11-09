@@ -1,0 +1,37 @@
+%==================== PHẦN F ====================
+\chapter{Phần F -- Thử lỗi và đo thời gian hội tụ}
+
+\section{Phương pháp đo}
+Với mỗi thử nghiệm, nhóm chạy ping liên tục giữa hai LAN, ghi thời điểm gây lỗi và thời điểm ping thông trở lại. Số gói mất được lấy trực tiếp từ chuỗi ping. Sau mỗi lần thử, nhóm thực hiện \cmd{no shutdown} và chờ các giao thức ổn định trước khi chuyển sang thử nghiệm tiếp theo.
+
+\begin{table}[H]
+\centering
+\caption{Bảng tổng hợp kết quả thử lỗi}
+\begin{tabularx}{\textwidth}{@{}clXccc@{}}
+\toprule
+\textbf{Mã} & \textbf{Cơ chế} & \textbf{Thao tác} & \textbf{Hội tụ (s)} & \textbf{Mất gói} & \textbf{Kết quả} \\
+\midrule
+F1 & Static & Tắt L10 ở cả C1 và D1 & [CHÈN] & [CHÈN] & [CHÈN] \\
+F2 & RIP & Tắt L1 chỉ ở đầu A2 & [CHÈN] & [CHÈN] & [CHÈN] \\
+F3 & OSPF & Tắt L8 chỉ ở đầu B1 & [CHÈN] & [CHÈN] & [CHÈN] \\
+F4a & BGP & Tắt L4 chỉ ở đầu A2 & [CHÈN] & [CHÈN] & [CHÈN] \\
+F4b & BGP & Tắt L4 ở cả A2 và B1 & [CHÈN] & [CHÈN] & [CHÈN] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{F1 -- Floating static}
+Khi L10 bị tắt ở cả hai đầu, connected route đến \code{10.74.34.36/30} biến mất trên D1. Default route chính không còn hợp lệ và tuyến dự phòng AD 200 qua \code{10.74.34.41} được cài vào bảng định tuyến.
+\placeholder{Bằng chứng F1 -- Ping liên tục và default route mới trên D1}
+
+\section{F2 -- RIPv2}
+Khi chỉ tắt L1 ở đầu A2, đầu A1 trong Dynamips có thể không nhận link-down vật lý. A1 loại route sau khi không nhận cập nhật đủ lâu, vì vậy thời gian quan sát phải được liên hệ với các timer update, invalid, holddown và flush trong output \cmd{show ip protocols}.
+\placeholder{Bằng chứng F2 -- Chuỗi ping, bảng route và timer RIP}
+
+\section{F3 -- OSPF}
+Khi tắt L8 ở đầu B1, quan hệ OSPF trên liên kết này hết hiệu lực theo cơ chế hello/dead timer hoặc trạng thái interface ở phía tắt. OSPF tính lại SPF và dùng đường B1--B2--B3. Phiên iBGP B1--B3 dùng Loopback0 nên không nhất thiết bị rớt nếu OSPF vẫn cung cấp đường thay thế; cột Up/Down trong \cmd{show ip bgp summary} là bằng chứng quyết định.
+\placeholder{Bằng chứng F3 -- Hội tụ OSPF và trạng thái phiên iBGP}
+
+\section{F4 -- BGP}
+Thử nghiệm được thực hiện hai lần. Khi chỉ tắt đầu A2, B1 có thể chưa nhận biết sự cố vật lý ngay và phiên BGP chỉ hết hạn sau hold timer. Khi tắt cả hai đầu, trạng thái interface và phiên TCP/BGP thường bị xóa nhanh hơn. Nhóm cần ghi số liệu thật và so sánh với timer đang dùng trên router.
+\placeholder{Bằng chứng F4 -- So sánh tắt một đầu và tắt hai đầu L4}

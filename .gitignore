@@ -1,0 +1,29 @@
+
+# Cisco IOS images
+*.bin
+*.image
+
+# GNS3 temporary/runtime files
+*.log
+*.lock
+*.pcap
+*.pcapng
+*.pid
+
+# OS temporary files
+.DS_Store
+Thumbs.db
+
+# Local environment and secrets
+.env
+.env.*
+
+# Latex temporary files
+*.aux
+*.bbl
+*.blg
+*.lot
+*.lof
+*.log
+*.out
+*.toc

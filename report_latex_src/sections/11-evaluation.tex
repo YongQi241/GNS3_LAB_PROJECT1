@@ -1,0 +1,42 @@
+%==================== ĐÁNH GIÁ VÀ PHÂN CÔNG ====================
+\chapter{Đánh giá và phân công}
+
+\section{Kết quả tổng hợp}
+Sau khi hoàn thiện project, nhóm cần thay đoạn này bằng nhận xét dựa trên kết quả thực tế: trạng thái các adjacency, khả năng ping giữa bốn LAN, hiệu lực của chính sách BGP, sự khác biệt giữa các cơ chế hội tụ và tác dụng của ba nhiệm vụ nâng cao.
+
+\begin{evidencebox}{Nội dung cần hoàn thiện trước khi nộp}
+\begin{itemize}
+  \item Thay toàn bộ nhãn \textbf{[CHÈN]} bằng ảnh/output/số liệu thật.
+  \item Đối chiếu hostname, IP và AS trong báo cáo với running-config của tám router.
+  \item Bảo đảm sáu cặp LAN ping được với source Loopback1.
+  \item Kiểm tra output trước/sau chính sách BGP và advertised-routes.
+  \item Ghi số liệu hội tụ F1--F4 và N3; giải thích dựa trên timer thực tế.
+  \item Bổ sung chú thích hình, đánh số hình và trích dẫn hình trong phần phân tích.
+\end{itemize}
+\end{evidencebox}
+
+\section{Bảng phân công và tỷ lệ đóng góp}
+\begin{table}[H]
+\centering
+\caption{Phân công công việc của nhóm}
+\begin{tabularx}{\textwidth}{@{}clXc@{}}
+\toprule
+\textbf{STT} & \textbf{Thành viên} & \textbf{Nội dung phụ trách} & \textbf{Đóng góp} \\
+\midrule
+1 & Trần Thiên Phú & [CHÈN nội dung phụ trách và phần kiểm thử] & [CHÈN]\% \\
+2 & Đỗ Vĩnh Kỳ & [CHÈN nội dung phụ trách và phần kiểm thử] & [CHÈN]\% \\
+\midrule
+\multicolumn{3}{r}{\textbf{Tổng cộng}} & \textbf{100\%} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\vspace{1cm}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\textbf{Trần Thiên Phú} & \textbf{Đỗ Vĩnh Kỳ} \\
+\textit{(Ký và ghi rõ họ tên)} & \textit{(Ký và ghi rõ họ tên)} \\
+\\[2.2cm]
+\end{tabularx}
+
+\section{Kết luận}
+Mô hình cho thấy sự phối hợp giữa IGP, EGP và static routing trong một Internet thu nhỏ. RIPv2 và OSPF cung cấp reachability nội bộ cho các AS, BGP trao đổi bốn mạng khách hàng giữa các AS, còn các thuộc tính Local Preference và AS\_PATH điều khiển hướng lưu lượng. Các thử nghiệm lỗi giúp đối chiếu sự khác nhau giữa phát hiện lỗi ở lớp liên kết, timer giao thức và cơ chế dự phòng chủ động.

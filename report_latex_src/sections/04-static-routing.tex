@@ -1,0 +1,23 @@
+%==================== PHẦN A ====================
+\chapter{Phần A -- Static routing cho D1}
+
+\section{Thiết kế}
+D1 sử dụng C1 trên L10 làm đường chính và B2 trên L11 làm đường dự phòng. Tuyến dự phòng có administrative distance 200 nên chỉ được cài vào bảng định tuyến khi tuyến chính không còn hợp lệ. C1 và B2 phải có tuyến quay về LAN-D để bảo đảm lưu lượng hai chiều.
+
+\begin{lstlisting}
+! D1-7434
+ip route 0.0.0.0 0.0.0.0 10.74.34.37
+ip route 0.0.0.0 0.0.0.0 10.74.34.41 200
+
+! C1-7434
+ip route 10.174.134.192 255.255.255.192 10.74.34.38
+
+! B2-7434
+ip route 10.174.134.192 255.255.255.192 10.74.34.42
+\end{lstlisting}
+
+\section{Kết quả kiểm chứng}
+Khi L10 hoạt động, \cmd{show ip route} trên D1 phải cho thấy default route qua \code{10.74.34.37}. Tuyến AD 200 vẫn tồn tại trong running-config nhưng chưa phải tuyến được chọn.
+
+\placeholder{Bằng chứng A.1 -- show ip route trên D1-7434}
+\placeholder{Bằng chứng A.2 -- show running-config | include ip route trên D1, C1, B2}

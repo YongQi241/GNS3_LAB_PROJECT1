@@ -1,0 +1,34 @@
+%==================== PHẦN B ====================
+\chapter{Phần B -- RIPv2 trong AS A}
+
+\section{Thiết kế và cấu hình}
+RIPv2 chạy trên A1, A2 và A3. Tính năng auto-summary bị tắt để các prefix có subnet mask được quảng bá chính xác. Nhóm dùng \cmd{passive-interface default} rồi chỉ mở gửi cập nhật trên L1--L3; nhờ đó RIP không phát bản tin sang AS B hoặc AS C. Loopback0 và LAN-A vẫn được quảng bá dù interface ở trạng thái passive.
+
+\begin{lstlisting}
+! Khung chung; điều chỉnh interface nội bộ theo từng router
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ passive-interface default
+ no passive-interface FastEthernet0/0
+ no passive-interface FastEthernet0/1
+
+! A2-7434: default chính hướng B1
+ip route 0.0.0.0 0.0.0.0 10.74.34.14
+router rip
+ default-information originate
+
+! A3-7434: default hướng C1
+ip route 0.0.0.0 0.0.0.0 10.74.34.18
+router rip
+ default-information originate
+\end{lstlisting}
+
+\begin{notebox}{Giải thích hai default route trong RIP}
+A2 và A3 cùng quảng bá default route, vì vậy A1 có thể học hai đường có cùng metric và cân bằng tải tùy trạng thái mạng. Ở phần chính sách BGP, lựa chọn ISP chính được thực hiện tại các router biên bằng thuộc tính BGP; nhóm cần đối chiếu traceroute thực tế để mô tả chính xác hành vi từ LAN-A.
+\end{notebox}
+
+\section{Kết quả kiểm chứng}
+\placeholder{Bằng chứng B.1 -- show ip route rip trên A1-7434}
+\placeholder{Bằng chứng B.2 -- show ip protocols trên A2-7434}
