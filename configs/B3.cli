@@ -1,0 +1,41 @@
+enable
+configure terminal
+hostname B3-7434
+no ip domain-lookup
+!
+interface FastEthernet0/0
+ description L7-to-B2-OSPF
+ ip address 10.74.34.26 255.255.255.252
+ ip ospf 1 area 0
+ no shutdown
+exit
+interface FastEthernet0/1
+ description L8-to-B1-OSPF
+ ip address 10.74.34.30 255.255.255.252
+ ip ospf 1 area 0
+ no shutdown
+exit
+interface FastEthernet1/0
+ description L9-to-C1-eBGP
+ ip address 10.74.34.33 255.255.255.252
+ no shutdown
+exit
+interface Loopback0
+ ip address 10.174.34.6 255.255.255.255
+ ip ospf 1 area 0
+exit
+router ospf 1
+ router-id 10.174.34.6
+exit
+router bgp 64734
+ bgp log-neighbor-changes
+ neighbor 10.74.34.34 remote-as 64834
+ neighbor 10.174.34.4 remote-as 64734
+ neighbor 10.174.34.5 remote-as 64734
+ neighbor 10.174.34.4 update-source Loopback0
+ neighbor 10.174.34.5 update-source Loopback0
+ neighbor 10.174.34.4 next-hop-self
+ neighbor 10.174.34.5 next-hop-self
+exit
+end
+write memory

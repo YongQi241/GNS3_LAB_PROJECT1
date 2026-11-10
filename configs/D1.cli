@@ -1,0 +1,26 @@
+enable
+configure terminal
+hostname D1-7434
+no ip domain-lookup
+!
+interface FastEthernet0/0
+ description L10-to-C1-primary
+ ip address 10.74.34.38 255.255.255.252
+ no shutdown
+exit
+interface FastEthernet0/1
+ description L11-to-B2-backup
+ ip address 10.74.34.42 255.255.255.252
+ no shutdown
+exit
+interface Loopback0
+ ip address 10.174.34.8 255.255.255.255
+exit
+interface Loopback1
+ description LAN-D
+ ip address 10.174.134.193 255.255.255.192
+exit
+ip route 0.0.0.0 0.0.0.0 10.74.34.37
+ip route 0.0.0.0 0.0.0.0 10.74.34.41 200
+end
+write memory

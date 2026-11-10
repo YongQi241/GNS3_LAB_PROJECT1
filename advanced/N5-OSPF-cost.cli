@@ -1,0 +1,18 @@
+! OPTIONAL: run only AFTER capturing baseline F3 and baseline traceroute.
+! On B1:
+configure terminal
+interface FastEthernet1/0
+ ip ospf cost 100
+end
+show ip route 10.174.34.6
+traceroute 10.174.34.6 source Loopback0
+! Optionally on B3, to influence the reverse direction:
+configure terminal
+interface FastEthernet0/1
+ ip ospf cost 100
+end
+! To restore on B1 (and analogously on B3):
+configure terminal
+interface FastEthernet1/0
+ no ip ospf cost
+end
