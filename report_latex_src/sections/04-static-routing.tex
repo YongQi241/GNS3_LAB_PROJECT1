@@ -19,5 +19,6 @@ ip route 10.174.134.192 255.255.255.192 10.74.34.42
 \section{Kết quả kiểm chứng}
 Khi L10 hoạt động, \cmd{show ip route} trên D1 phải cho thấy default route qua \code{10.74.34.37}. Tuyến AD 200 vẫn tồn tại trong running-config nhưng chưa phải tuyến được chọn.
 
-\reportfigure{evidence-a-1-d1-ip-route}{Bằng chứng A.1 -- show ip route trên D1-7434}{fig:evidence-a-1}
-\reportfigure{evidence-a-2-static-routes}{Bằng chứng A.2 -- show running-config | include ip route trên D1, C1, B2}{fig:evidence-a-2}
+\reportfigure{evidence-a-1-d1-ip-route}{Bằng chứng A.1 -- Bảng định tuyến và các tuyến tĩnh trong running-config trên D1-7434}{fig:evidence-a-1-d1}
+\reportfigure{evidence-a-2-c1-static-route}{Bằng chứng A.2 -- Tuyến tĩnh trong running-config trên C1-7434}{fig:evidence-a-2-c1}
+\reportfigure{evidence-a-2-b2-static-route}{Bằng chứng A.3 -- Tuyến tĩnh trong running-config trên B2-7434}{fig:evidence-a-3-b2}

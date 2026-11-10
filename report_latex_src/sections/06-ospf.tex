@@ -35,5 +35,6 @@ router ospf 1
 \section{Kết quả kiểm chứng}
 Mỗi cặp router nối trực tiếp trong AS B phải hình thành quan hệ láng giềng trạng thái FULL. B2 phải học các prefix OSPF từ B1/B3 và LAN-B phải xuất hiện đúng mask /26.
 
-\reportfigure{evidence-c-1-ospf-neighbors}{Bằng chứng C.1 -- show ip ospf neighbor trên B1, B2, B3}{fig:evidence-c-1}
-\reportfigure{evidence-c-2-b2-ospf-routes}{Bằng chứng C.2 -- show ip route ospf trên B2-7434}{fig:evidence-c-2}
+\reportfigure{evidence-c-1-b1-ospf-neighbors}{Bằng chứng C.1 -- Trạng thái láng giềng OSPF trên B1-7434}{fig:evidence-c-1-b1}
+\reportfigure{evidence-c-2-b2-ospf-routes}{Bằng chứng C.2 -- Láng giềng và các tuyến OSPF trên B2-7434}{fig:evidence-c-2-b2}
+\reportfigure{evidence-c-1-b3-ospf-neighbors}{Bằng chứng C.3 -- Trạng thái láng giềng OSPF trên B3-7434}{fig:evidence-c-3-b3}

@@ -22,7 +22,7 @@ F4b & BGP & Tắt L4 ở cả A2 và B1 & [CHÈN] & [CHÈN] & [CHÈN] \\
 
 \section{F1 -- Floating static}
 Khi L10 bị tắt ở cả hai đầu, connected route đến \code{10.74.34.36/30} biến mất trên D1. Default route chính không còn hợp lệ và tuyến dự phòng AD 200 qua \code{10.74.34.41} được cài vào bảng định tuyến.
-\reportfigure{evidence-f1-static-failure}{Bằng chứng F1 -- Ping liên tục và default route mới trên D1}{fig:evidence-f1}
+\reportfigure{evidence-f1-d1-failover}{Bằng chứng F1 -- Default route dự phòng trên D1 sau khi tắt liên kết chính}{fig:evidence-f1}
 
 \section{F2 -- RIPv2}
 Khi chỉ tắt L1 ở đầu A2, đầu A1 trong Dynamips có thể không nhận link-down vật lý. A1 loại route sau khi không nhận cập nhật đủ lâu, vì vậy thời gian quan sát phải được liên hệ với các timer update, invalid, holddown và flush trong output \cmd{show ip protocols}.
