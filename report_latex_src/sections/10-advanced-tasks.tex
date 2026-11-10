@@ -19,7 +19,7 @@ ip route 0.0.0.0 0.0.0.0 10.74.34.41 200
 \end{lstlisting}
 
 \noindent Nếu IOS chỉ hỗ trợ cú pháp \cmd{ip sla monitor}, nhóm thay lệnh tương ứng và ghi rõ phiên bản IOS. Địa chỉ đích SLA phải được chọn sao cho kiểm tra đúng ``lỗi ở xa'' mà nhóm muốn phát hiện.
-\placeholder{Bằng chứng N1 -- show ip sla statistics, show track và thử tắt L10 chỉ ở C1}
+\reportfigure{evidence-n1-ip-sla}{Bằng chứng N1 -- show ip sla statistics, show track và thử tắt L10 chỉ ở C1}{fig:evidence-n1}
 
 \section{N3 -- Giảm timer BGP trên L4}
 Hai đầu L4 đặt keepalive 10 giây và hold time 30 giây. Nhóm lặp lại F4 khi chỉ tắt một đầu, sau đó so sánh thời gian với cấu hình timer mặc định.
@@ -46,7 +46,7 @@ Sau N3 & 10/30 & [CHÈN] & [CHÈN] \\
 \bottomrule
 \end{tabular}
 \end{table}
-\placeholder{Bằng chứng N3 -- neighbor timers và kết quả làm lại F4}
+\reportfigure{evidence-n3-bgp-timers}{Bằng chứng N3 -- neighbor timers và kết quả làm lại F4}{fig:evidence-n3}
 
 \section{N6 -- Phân tích gói tin bằng Wireshark}
 Nhóm bắt gói trên L4 để quan sát BGP và trên L1 để quan sát RIPv2. Bộ lọc hiển thị gợi ý là \code{bgp} và \code{rip}. Phân tích cần chỉ ra:
@@ -57,5 +57,5 @@ Nhóm bắt gói trên L4 để quan sát BGP và trên L1 để quan sát RIPv2
   \item RIPv2: địa chỉ multicast đích \code{224.0.0.9}, UDP port 520 và các route entry.
 \end{itemize}
 
-\placeholder[6cm]{Bằng chứng N6.1 -- Gói BGP OPEN/UPDATE/KEEPALIVE trên L4}
-\placeholder[6cm]{Bằng chứng N6.2 -- Gói RIPv2 trên L1}
+\reportfigure[6cm]{evidence-n6-1-bgp-packets}{Bằng chứng N6.1 -- Gói BGP OPEN/UPDATE/KEEPALIVE trên L4}{fig:evidence-n6-1}
+\reportfigure[6cm]{evidence-n6-2-ripv2-packets}{Bằng chứng N6.2 -- Gói RIPv2 trên L1}{fig:evidence-n6-2}

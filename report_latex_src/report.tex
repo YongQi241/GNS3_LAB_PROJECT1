@@ -83,13 +83,27 @@
   enhanced,breakable,colback=lightblue,colframe=primary,
   title={#1},fonttitle=\bfseries,boxrule=0.8pt,arc=1mm
 }
-\newcommand{\placeholder}[2][5cm]{%
-  \begin{evidencebox}{#2}
-  \centering\vspace{#1}
-  \textbf{[CHÈN OUTPUT/ẢNH CHỤP THẬT TẠI ĐÂY]}\\[0.4em]
-  \small Không dùng dữ liệu minh họa thay cho kết quả lấy từ project của nhóm.
-  \vspace{0.6cm}
-  \end{evidencebox}}
+% Drop a matching PNG into figures/ and it automatically replaces the box.
+% Usage: \reportfigure[placeholder height]{filename stem}{caption}{label}
+\newcommand{\reportfigure}[4][5cm]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figures/#2.png}{%
+      \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{#2.png}%
+    }{%
+      \fcolorbox{accent}{accent!4}{%
+        \begin{minipage}[c][#1][c]{0.92\textwidth}
+          \centering
+          \textbf{[CHÈN OUTPUT/ẢNH CHỤP THẬT TẠI ĐÂY]}\\[0.5em]
+          \small Tệp cần đặt: \texttt{\detokenize{figures/#2.png}}\\[0.3em]
+          Không dùng dữ liệu minh họa thay cho kết quả lấy từ project của nhóm.
+        \end{minipage}%
+      }%
+    }
+    \caption{#3}
+    \label{#4}
+  \end{figure}%
+}
 \newcommand{\cmd}[1]{\texttt{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
 

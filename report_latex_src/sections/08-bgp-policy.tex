@@ -38,7 +38,7 @@ router bgp 64634
 Sau khi áp chính sách, ký hiệu best path trong bảng BGP của A2/A3 phải phù hợp với đường qua B. Output \cmd{advertised-routes} của hai router biên chỉ được chứa LAN-A. Traceroute hai chiều cần được giải thích theo từng hop thực tế, không chỉ dựa vào cấu hình dự kiến.
 \end{notebox}
 
-\placeholder{Bằng chứng E.1 -- show ip bgp trên A2 và A3 trước chính sách}
-\placeholder{Bằng chứng E.2 -- show ip bgp trên A2 và A3 sau chính sách}
-\placeholder{Bằng chứng E.3 -- Traceroute LAN-A tới LAN-C và chiều ngược lại}
-\placeholder{Bằng chứng E.4 -- advertised-routes trên A2 và A3}
+\reportfigure{evidence-e-1-bgp-before-policy}{Bằng chứng E.1 -- show ip bgp trên A2 và A3 trước chính sách}{fig:evidence-e-1}
+\reportfigure{evidence-e-2-bgp-after-policy}{Bằng chứng E.2 -- show ip bgp trên A2 và A3 sau chính sách}{fig:evidence-e-2}
+\reportfigure{evidence-e-3-traceroutes}{Bằng chứng E.3 -- Traceroute LAN-A tới LAN-C và chiều ngược lại}{fig:evidence-e-3}
+\reportfigure{evidence-e-4-advertised-routes}{Bằng chứng E.4 -- advertised-routes trên A2 và A3}{fig:evidence-e-4}
