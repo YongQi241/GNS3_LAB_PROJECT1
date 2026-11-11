@@ -1,0 +1,38 @@
+enable
+configure terminal
+
+hostname A1-7434
+no ip domain-lookup
+
+interface FastEthernet0/0
+ description L1-TO-A2
+ ip address 10.74.34.1 255.255.255.252
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ description L2-TO-A3
+ ip address 10.74.34.5 255.255.255.252
+ no shutdown
+exit
+
+interface Loopback0
+ ip address 10.174.34.1 255.255.255.255
+exit
+
+interface Loopback1
+ description LAN-A
+ ip address 10.174.134.1 255.255.255.192
+exit
+
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ passive-interface default
+ no passive-interface FastEthernet0/0
+ no passive-interface FastEthernet0/1
+exit
+
+end
+write memory

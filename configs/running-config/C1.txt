@@ -1,0 +1,133 @@
+Current configuration : 1633 bytes
+!
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname C1-7434
+!
+boot-start-marker
+boot-end-marker
+!
+!
+no aaa new-model
+memory-size iomem 5
+no ip icmp rate-limit unreachable
+ip cef
+!
+!
+!
+!
+no ip domain lookup
+ --More--
+*Mar  1 00:01:16.355: %BGP-5-ADJCHANGE: neighbor 10.74.34.17 Up
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+archive
+ log config
+  hidekeys
+!
+!
+!
+!
+ip tcp synwait-time 5
+!
+!
+!
+!
+interface Loopback0
+ ip address 10.174.34.7 255.255.255.255
+!
+interface Loopback1
+ description LAN-C
+ ip address 10.174.134.129 255.255.255.192
+!
+interface FastEthernet0/0
+ description L9-TO-B3
+ ip address 10.74.34.34 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/1
+ description L5-TO-A3
+ ip address 10.74.34.18 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface FastEthernet1/0
+ description L10-TO-D1
+ ip address 10.74.34.37 255.255.255.252
+ duplex auto
+ speed auto
+!
+router bgp 64834
+ no synchronization
+ bgp log-neighbor-changes
+ network 10.174.134.128 mask 255.255.255.192
+ network 10.174.134.192 mask 255.255.255.192
+ neighbor 10.74.34.17 remote-as 64634
+ neighbor 10.74.34.17 description eBGP-to-A3
+ neighbor 10.74.34.33 remote-as 64734
+ neighbor 10.74.34.33 description eBGP-to-B3
+ no auto-summary
+!
+ip forward-protocol nd
+ip route 10.174.134.192 255.255.255.192 10.74.34.28
+!
+!
+no ip http server
+no ip http secure-server
+!
+no cdp log mismatch duplex
+!
+!
+!
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line vty 0 4
+ login
+!
+!
+end

@@ -1,0 +1,52 @@
+
+enable
+configure terminal
+
+hostname C1-7434
+no ip domain-lookup
+
+interface FastEthernet0/0
+ description L9-TO-B3
+ ip address 10.74.34.34 255.255.255.252
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ description L5-TO-A3
+ ip address 10.74.34.18 255.255.255.252
+ no shutdown
+exit
+
+interface FastEthernet1/0
+ description L10-TO-D1
+ ip address 10.74.34.37 255.255.255.252
+ no shutdown
+exit
+
+interface Loopback0
+ ip address 10.174.34.7 255.255.255.255
+exit
+
+interface Loopback1
+ description LAN-C
+ ip address 10.174.134.129 255.255.255.192
+exit
+
+ip route 10.174.134.192 255.255.255.192 10.74.34.38
+
+#part_D
+router bgp 64834
+ bgp log-neighbor-changes
+
+ neighbor 10.74.34.17 remote-as 64634
+ neighbor 10.74.34.17 description EBGP-TO-A3
+
+ neighbor 10.74.34.33 remote-as 64734
+ neighbor 10.74.34.33 description EBGP-TO-B3
+
+ network 10.174.134.128 mask 255.255.255.192
+ network 10.174.134.192 mask 255.255.255.192
+exit
+
+end
+write memory

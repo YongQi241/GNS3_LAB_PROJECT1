@@ -1,0 +1,56 @@
+
+enable
+configure terminal
+
+hostname A3-7434
+no ip domain-lookup
+
+interface FastEthernet0/0
+ description L2-TO-A1
+ ip address 10.74.34.6 255.255.255.252
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ description L3-TO-A2
+ ip address 10.74.34.10 255.255.255.252
+ no shutdown
+exit
+
+interface FastEthernet1/0
+ description L5-TO-C1
+ ip address 10.74.34.17 255.255.255.252
+ no shutdown
+exit
+
+interface Loopback0
+ ip address 10.174.34.3 255.255.255.255
+exit
+
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ passive-interface default
+ no passive-interface FastEthernet0/0
+ no passive-interface FastEthernet0/1
+ default-information originate
+exit
+
+#part_D
+router bgp 64634
+ bgp log-neighbor-changes
+
+ neighbor 10.74.34.18 remote-as 64834
+ neighbor 10.74.34.18 description EBGP-TO-C1
+
+ neighbor 10.174.34.2 remote-as 64634
+ neighbor 10.174.34.2 update-source Loopback0
+ neighbor 10.174.34.2 description IBGP-TO-A2
+ neighbor 10.174.34.2 next-hop-self
+
+ network 10.174.134.0 mask 255.255.255.192
+exit
+
+end
+write memory
