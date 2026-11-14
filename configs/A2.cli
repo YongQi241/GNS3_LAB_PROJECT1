@@ -50,7 +50,6 @@ router bgp 64634
  neighbor 10.174.34.3 next-hop-self
 
  network 10.174.134.0 mask 255.255.255.192
-
 exit
 
 end

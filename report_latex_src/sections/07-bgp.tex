@@ -47,8 +47,15 @@ Chỉ bốn prefix sau được đưa vào BGP:
 Các Loopback0 và mạng liên kết không được khai báo bằng lệnh \cmd{network} trong BGP.
 
 \section{Kiểm chứng}
-\reportfigure{evidence-d-1-bgp-summary}{Bằng chứng D.1 -- show ip bgp summary trên A2, A3, B1, B2, B3, C1}{fig:evidence-d-1}
-\reportfigure{evidence-d-2-bgp-tables}{Bằng chứng D.2 -- show ip bgp trên A3-7434 và B2-7434}{fig:evidence-d-2}
+\reportfigure{evidence-d-1-a2-bgp-summary}{Bằng chứng D.1a -- show ip bgp summary trên A2}{fig:evidence-d-1-a2}
+\reportfigure{evidence-d-1-a3-bgp-summary}{Bằng chứng D.1b -- show ip bgp summary trên A3}{fig:evidence-d-1-a3}
+\reportfigure{evidence-d-1-b1-bgp-summary}{Bằng chứng D.1c -- show ip bgp summary trên B1}{fig:evidence-d-1-b1}
+\reportfigure{evidence-d-1-b2-bgp-summary}{Bằng chứng D.1d -- show ip bgp summary trên B2}{fig:evidence-d-1-b2}
+\reportfigure{evidence-d-1-b3-bgp-summary}{Bằng chứng D.1e -- show ip bgp summary trên B3}{fig:evidence-d-1-b3}
+\reportfigure{evidence-d-1-c1-bgp-summary}{Bằng chứng D.1f -- show ip bgp summary trên C1}{fig:evidence-d-1-c1}
+
+\reportfigure{evidence-d-2-a3-bgp-tables}{Bằng chứng D.2 -- show ip bgp trên A3-7434 và B2-7434}{fig:evidence-d-a3}
+\reportfigure{evidence-d-2-b2-bgp-tables}{Bằng chứng D.2 -- show ip bgp trên A3-7434 và B2-7434}{fig:evidence-d-b2}
 
 \begin{table}[H]
 \centering
@@ -57,14 +64,16 @@ Các Loopback0 và mạng liên kết không được khai báo bằng lệnh \c
 \toprule
 \textbf{STT} & \textbf{Nguồn} & \textbf{Đích} & \textbf{Kết quả} \\
 \midrule
-1 & LAN-A (10.174.134.1) & LAN-B (10.174.134.65) & [CHÈN] \\
-2 & LAN-A (10.174.134.1) & LAN-C (10.174.134.129) & [CHÈN] \\
-3 & LAN-A (10.174.134.1) & LAN-D (10.174.134.193) & [CHÈN] \\
-4 & LAN-B (10.174.134.65) & LAN-C (10.174.134.129) & [CHÈN] \\
-5 & LAN-B (10.174.134.65) & LAN-D (10.174.134.193) & [CHÈN] \\
-6 & LAN-C (10.174.134.129) & LAN-D (10.174.134.193) & [CHÈN] \\
+1 & LAN-A (10.174.134.1) & LAN-B (10.174.134.65) & 100\% (5/5) \\
+2 & LAN-A (10.174.134.1) & LAN-C (10.174.134.129) & 100\% (5/5) \\
+3 & LAN-A (10.174.134.1) & LAN-D (10.174.134.193) & 100\% (5/5) \\
+4 & LAN-B (10.174.134.65) & LAN-C (10.174.134.129) & 100\% (5/5) \\
+5 & LAN-B (10.174.134.65) & LAN-D (10.174.134.193) & 100\% (5/5) \\
+6 & LAN-C (10.174.134.129) & LAN-D (10.174.134.193) & 100\% (5/5) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\reportfigure{evidence-d-3-lan-pings}{Bằng chứng D.3 -- Ping 6 cặp LAN với source Loopback1}{fig:evidence-d-3}
+\reportfigure{evidence-d-3-a1-lan-pings}{Bằng chứng D.3a -- Ping từ LAN-A đến LAN-B, LAN-C và LAN-D}{fig:evidence-d-3-a1}
+\reportfigure{evidence-d-3-b2-lan-pings}{Bằng chứng D.3b -- Ping từ LAN-B đến LAN-C và LAN-D}{fig:evidence-d-3-b2}
+\reportfigure{evidence-d-3-c1-lan-pings}{Bằng chứng D.3c -- Ping từ LAN-C đến LAN-D}{fig:evidence-d-3-c1}
