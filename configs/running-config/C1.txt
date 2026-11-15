@@ -20,8 +20,6 @@ ip cef
 !
 !
 no ip domain lookup
- --More--
-*Mar  1 00:01:16.355: %BGP-5-ADJCHANGE: neighbor 10.74.34.17 Up
 !
 multilink bundle-name authenticated
 !
@@ -88,13 +86,13 @@ router bgp 64834
  network 10.174.134.128 mask 255.255.255.192
  network 10.174.134.192 mask 255.255.255.192
  neighbor 10.74.34.17 remote-as 64634
- neighbor 10.74.34.17 description eBGP-to-A3
+ neighbor 10.74.34.17 description EBGP-TO-A3
  neighbor 10.74.34.33 remote-as 64734
- neighbor 10.74.34.33 description eBGP-to-B3
+ neighbor 10.74.34.33 description EBGP-TO-B3
  no auto-summary
 !
 ip forward-protocol nd
-ip route 10.174.134.192 255.255.255.192 10.74.34.28
+ip route 10.174.134.192 255.255.255.192 10.74.34.38
 !
 !
 no ip http server
