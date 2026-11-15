@@ -1,4 +1,4 @@
-Current configuration : 1719 bytes
+Current configuration : 1723 bytes
 !
 version 12.4
 service timestamps debug datetime msec
@@ -89,12 +89,12 @@ router bgp 64634
  no synchronization
  bgp log-neighbor-changes
  network 10.174.134.0 mask 255.255.255.192
- neighbor 10.74.34.2 remote-as 64634
- neighbor 10.74.34.2 description iBGP-to-A2
- neighbor 10.74.34.2 update-source Loopback0
- neighbor 10.74.34.2 next-hop-self
  neighbor 10.74.34.18 remote-as 64834
- neighbor 10.74.34.18 description eBGP-to-C1
+ neighbor 10.74.34.18 description EBGP-TO-C1
+ neighbor 10.174.34.2 remote-as 64634
+ neighbor 10.174.34.2 description IBGP-TO-A2
+ neighbor 10.174.34.2 update-source Loopback0
+ neighbor 10.174.34.2 next-hop-self
  no auto-summary
 !
 ip forward-protocol nd
