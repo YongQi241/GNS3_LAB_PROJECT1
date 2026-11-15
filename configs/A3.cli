@@ -52,5 +52,23 @@ router bgp 64634
  network 10.174.134.0 mask 255.255.255.192
 exit
 
+#part_E
+ip prefix-list ONLY-LAN-A seq 5 permit 10.174.134.0/26
+
+route-map ISP-C-IN permit 10
+ set local-preference 100
+exit
+
+route-map ISP-C-OUT permit 10
+ match ip address prefix-list ONLY-LAN-A
+ set as-path prepend 64634 64634
+exit
+
+router bgp 64634
+ neighbor 10.74.34.18 route-map ISP-C-IN in
+ neighbor 10.74.34.18 route-map ISP-C-OUT out
+exit
+
+
 end
 write memory
