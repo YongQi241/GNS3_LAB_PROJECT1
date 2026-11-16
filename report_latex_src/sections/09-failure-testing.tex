@@ -17,16 +17,16 @@ F1 & Static & Tắt L10 ở cả C1 và D1
 & 9,119* & 11/210 & Thành công \\
 
 F2 & RIP & Tắt L1 chỉ ở đầu A2
-& [CHÈN] & [CHÈN] & [CHÈN] \\
+& 158* & 158/500 & Thành công \\
 
 F3 & OSPF & Tắt L8 chỉ ở đầu B1
 & 6,088* & 6/1000 & Thành công \\
 
 F4a & BGP & Tắt L4 chỉ ở đầu A2
-& [CHÈN] & [CHÈN] & [CHÈN] \\
+& 27 & 129/1000 & Thành công \\
 
 F4b & BGP & Tắt L4 ở cả A2 và B1
-& [CHÈN] & [CHÈN] & [CHÈN] \\
+& 11 & 8/1000 & Thành công \\
 \bottomrule
 \end{tabularx}
 
@@ -36,7 +36,9 @@ F4b & BGP & Tắt L4 ở cả A2 và B1
 * Đối với F1, giá trị 9,119 giây là khoảng
 gián đoạn quan sát được giữa hai gói ICMP Echo
 Reply thành công liên tiếp, không phải thời
-gian hội tụ định tuyến thuần túy.
+gian hội tụ định tuyến thuần túy. Đối với F2,
+giá trị 158 giây được ước lượng từ 158 gói mất
+liên tiếp với timeout 1 giây trong chuỗi ping.
 \end{minipage}
 \end{table}
 
