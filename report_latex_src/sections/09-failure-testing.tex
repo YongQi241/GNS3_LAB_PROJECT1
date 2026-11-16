@@ -9,28 +9,247 @@ Với mỗi thử nghiệm, nhóm chạy ping liên tục giữa hai LAN, ghi th
 \caption{Bảng tổng hợp kết quả thử lỗi}
 \begin{tabularx}{\textwidth}{@{}clXccc@{}}
 \toprule
-\textbf{Mã} & \textbf{Cơ chế} & \textbf{Thao tác} & \textbf{Hội tụ (s)} & \textbf{Mất gói} & \textbf{Kết quả} \\
+\textbf{Mã} & \textbf{Cơ chế} & \textbf{Thao tác}
+& \textbf{Thời gian (s)} & \textbf{Mất gói}
+& \textbf{Kết quả} \\
 \midrule
-F1 & Static & Tắt L10 ở cả C1 và D1 & [CHÈN] & [CHÈN] & [CHÈN] \\
-F2 & RIP & Tắt L1 chỉ ở đầu A2 & [CHÈN] & [CHÈN] & [CHÈN] \\
-F3 & OSPF & Tắt L8 chỉ ở đầu B1 & [CHÈN] & [CHÈN] & [CHÈN] \\
-F4a & BGP & Tắt L4 chỉ ở đầu A2 & [CHÈN] & [CHÈN] & [CHÈN] \\
-F4b & BGP & Tắt L4 ở cả A2 và B1 & [CHÈN] & [CHÈN] & [CHÈN] \\
+F1 & Static & Tắt L10 ở cả C1 và D1
+& 9,119* & 11/210 & Thành công \\
+
+F2 & RIP & Tắt L1 chỉ ở đầu A2
+& [CHÈN] & [CHÈN] & [CHÈN] \\
+
+F3 & OSPF & Tắt L8 chỉ ở đầu B1
+& 6,088* & 6/1000 & Thành công \\
+
+F4a & BGP & Tắt L4 chỉ ở đầu A2
+& [CHÈN] & [CHÈN] & [CHÈN] \\
+
+F4b & BGP & Tắt L4 ở cả A2 và B1
+& [CHÈN] & [CHÈN] & [CHÈN] \\
 \bottomrule
 \end{tabularx}
+
+\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize
+* Đối với F1, giá trị 9,119 giây là khoảng
+gián đoạn quan sát được giữa hai gói ICMP Echo
+Reply thành công liên tiếp, không phải thời
+gian hội tụ định tuyến thuần túy.
+\end{minipage}
 \end{table}
 
+
 \section{F1 -- Floating static}
-Khi L10 bị tắt ở cả hai đầu, connected route đến \code{10.74.34.36/30} biến mất trên D1. Default route chính không còn hợp lệ và tuyến dự phòng AD 200 qua \code{10.74.34.41} được cài vào bảng định tuyến.
-\reportfigure{evidence-f1-d1-failover}{Bằng chứng F1 -- Default route dự phòng trên D1 sau khi tắt liên kết chính}{fig:evidence-f1}
+
+\subsection{Mục tiêu và phương pháp}
+
+Thử nghiệm F1 đánh giá khả năng chuyển đổi từ
+đường định tuyến tĩnh chính sang đường dự phòng
+trên router D1 khi liên kết L10 gặp sự cố.
+
+Trong trạng thái bình thường, D1 sử dụng default
+route qua C1 với next-hop \code{10.74.34.37}
+và administrative distance (AD) bằng 1.
+Đường dự phòng đi qua B2 với next-hop
+\code{10.74.34.41} và AD bằng 200.
+
+Nhóm thực hiện ping liên tục từ LAN-D
+(\code{10.174.134.193}) đến LAN-A
+(\code{10.174.134.1}), sử dụng Loopback1
+làm địa chỉ nguồn. Sau đó, nhóm lần lượt
+shutdown interface Fa1/0 trên C1 và Fa0/0
+trên D1 để mô phỏng sự cố L10 ở cả hai đầu.
+
+\reportfigure{f1_d1_before}{Trạng thái định tuyến và kết nối trên D1 trước khi gây lỗi L10}{fig:f1-d1-before}
+
+\subsection{Kết quả chuyển đổi định tuyến}
+
+Khi L10 bị tắt ở cả hai đầu, connected route
+đến \code{10.74.34.36/30} biến mất trên D1.
+Default route chính không còn hợp lệ và
+floating static route có AD 200 qua
+\code{10.74.34.41} được cài vào bảng
+định tuyến.
+
+Kết quả lệnh \cmd{show ip route} trên D1
+xác nhận tuyến mặc định mới:
+
+\begin{verbatim}
+S* 0.0.0.0/0 [200/0] via 10.74.34.41
+\end{verbatim}
+
+Sau khi chuyển sang đường dự phòng,
+D1 tiếp tục ping thành công đến LAN-A,
+cho thấy lưu lượng có thể đi qua B2
+thay vì C1.
+
+\reportfigure{f1_d1_fail_backup_ping}{Bảng định tuyến và kết quả ping trên D1 sau khi chuyển sang đường dự phòng qua B2}{fig:f1-d1-failover}
+
+\subsection{Đo mất gói và thời gian gián đoạn}
+
+Để đánh giá ảnh hưởng của sự cố, nhóm thực hiện
+ping liên tục trong quá trình shutdown L10
+và sử dụng Wireshark để theo dõi các gói ICMP
+trên hai liên kết L10 (C1--D1) và
+L11 (B2--D1).
+
+Kết quả ping trên D1 ghi nhận tổng cộng
+210 gói ICMP Echo Request được gửi đi,
+trong đó 199 gói nhận được phản hồi
+và 11 gói bị mất.
+
+Tỷ lệ mất gói được tính như sau:
+
+\[
+P_{\text{loss}}
+= \frac{210-199}{210}\times 100\%
+\approx 5{,}24\%.
+\]
+
+Từ bản ghi Wireshark trên liên kết L11,
+nhóm xác định hai mốc thời gian:
+
+\begin{itemize}
+    \item Gói Echo Reply cuối cùng trước
+    khoảng gián đoạn: 22:06:38.343653.
+    \item Gói Echo Reply đầu tiên sau
+    khoảng gián đoạn: 22:06:47.462766.
+\end{itemize}
+
+Khoảng thời gian giữa hai phản hồi
+thành công được tính như sau:
+
+\[
+T_{\text{gap}}
+= 47{,}462766 - 38{,}343653
+= 9{,}119113\ \text{s}.
+\]
+
+Như vậy, khoảng gián đoạn phản hồi ICMP
+quan sát được trong thử nghiệm F1
+xấp xỉ 9,119 giây.
+
+\reportfigure{f1_ping_session_for_Wireshark}{Chuỗi ping liên tục trên D1 trong thử nghiệm F1, ghi nhận 199/210 gói thành công}{fig:f1-ping-session}
+
+\reportfigure[6cm]{f1_C1toD1}{Bắt gói ICMP trên L10 (C1--D1) trong quá trình gây lỗi}{fig:f1-c1-d1-capture}
+
+\reportfigure[6cm]{f1_B2toD1}{Bắt gói ICMP trên L11 (B2--D1), thể hiện lưu lượng tiếp tục trên đường dự phòng}{fig:f1-b2-d1-capture}
+
+\subsection{Nhận xét}
+
+Kết quả cho thấy cơ chế floating static
+hoạt động đúng: khi giao diện chính
+trên D1 bị shutdown, router loại bỏ tuyến
+mặc định qua C1 và sử dụng tuyến dự phòng
+qua B2 với AD 200.
+
+Thử nghiệm ghi nhận 11 gói mất trên tổng
+số 210 gói và khoảng gián đoạn phản hồi
+ICMP là 9,119 giây.
+
+Cần lưu ý rằng giá trị 9,119 giây không
+phản ánh chính xác thời gian hội tụ
+định tuyến tĩnh. Khoảng thời gian này
+có thể bao gồm độ trễ thao tác thủ công
+khi shutdown hai đầu L10, cũng như
+khoảng cách thời gian giữa các gói ping.
+
+Do đó, kết quả được sử dụng để đánh giá
+thời gian gián đoạn kết nối quan sát được,
+không phải thời gian xử lý chuyển tuyến
+thuần túy của router.
+
+Sau thử nghiệm, nhóm thực hiện
+\cmd{no shutdown} trên C1 và D1,
+kiểm tra D1 quay lại sử dụng
+default route qua \code{10.74.34.37}
+với AD 1.
+
 
 \section{F2 -- RIPv2}
 Khi chỉ tắt L1 ở đầu A2, đầu A1 trong Dynamips có thể không nhận link-down vật lý. A1 loại route sau khi không nhận cập nhật đủ lâu, vì vậy thời gian quan sát phải được liên hệ với các timer update, invalid, holddown và flush trong output \cmd{show ip protocols}.
 \reportfigure{evidence-f2-rip-failure}{Bằng chứng F2 -- Chuỗi ping, bảng route và timer RIP}{fig:evidence-f2}
 
 \section{F3 -- OSPF}
-Khi tắt L8 ở đầu B1, quan hệ OSPF trên liên kết này hết hiệu lực theo cơ chế hello/dead timer hoặc trạng thái interface ở phía tắt. OSPF tính lại SPF và dùng đường B1--B2--B3. Phiên iBGP B1--B3 dùng Loopback0 nên không nhất thiết bị rớt nếu OSPF vẫn cung cấp đường thay thế; cột Up/Down trong \cmd{show ip bgp summary} là bằng chứng quyết định.
-\reportfigure{evidence-f3-ospf-failure}{Bằng chứng F3 -- Hội tụ OSPF và trạng thái phiên iBGP}{fig:evidence-f3}
+
+\subsection{Mục tiêu và phương pháp}
+
+Trong thử nghiệm F3, nhóm tắt liên kết L8
+chỉ tại router B1 để kiểm tra khả năng
+hội tụ của OSPF.
+
+Trước khi gây lỗi, B1 đến Loopback0 của B3
+qua L8 với metric 2; B3 đồng thời duy trì
+quan hệ láng giềng OSPF trực tiếp với B1 và B2.
+
+\reportfigure{f3_B1_baseline}{Trạng thái OSPF, route đến B3 và các phiên BGP trên B1 trước thử nghiệm F3}{fig:f3-b1-baseline}
+
+\reportfigure{f3_B3_baseline}{Trạng thái láng giềng OSPF, route đến B1 và các phiên BGP trên B3 trước thử nghiệm F3}{fig:f3-b3-baseline}
+
+\subsection{Kết quả hội tụ}
+
+Sau khi shutdown Fa1/0 trên B1, quan hệ láng
+giềng OSPF trực tiếp B1--B3 chuyển xuống.
+B1 cài lại route đến Loopback0 của B3 qua B2
+trên L7 với metric 21. Ở chiều ngược lại, B3
+cũng chuyển route đến Loopback0 của B1 sang B2.
+
+\reportfigure{f3_B1_shutdown}{Trạng thái OSPF và route thay thế trên B1 sau khi shutdown L8}{fig:f3-b1-shutdown}
+
+\reportfigure{f3_B3_ping_route}{Chuỗi ping, quan hệ OSPF và route thay thế trên B3 trong quá trình hội tụ}{fig:f3-b3-failover}
+
+\subsection{Đo mất gói và thời gian gián đoạn}
+
+Kết quả Wireshark ghi nhận hai mốc thời gian:
+
+\begin{itemize}
+    \item Echo Reply cuối cùng trên L8: 13:47:40.136005.
+    \item Echo Reply đầu tiên trên đường thay thế L7: 13:47:46.224122.
+\end{itemize}
+
+Khoảng gián đoạn phản hồi ICMP là:
+
+\[
+T_{\text{gap}} =
+46{,}224122 - 40{,}136005
+= 6{,}088117\ \text{s}.
+\]
+
+Sau khi OSPF cập nhật bảng định tuyến,
+lưu lượng được chuyển từ đường trực tiếp
+B3--B1 sang đường thay thế B3--B2--B1.
+
+Phiên iBGP giữa B1 và B3 vẫn duy trì
+trạng thái Established trong lần kiểm tra
+trước đó, nhờ các địa chỉ Loopback0 vẫn
+có thể liên lạc qua B2.
+
+Giá trị 6,088 giây phản ánh khoảng gián đoạn
+giữa hai phản hồi ICMP thành công, không
+phải thời gian tính toán SPF thuần túy.
+
+Chuỗi ping ghi nhận 994/1000 gói thành công,
+tương ứng 6 gói mất. Hai bản bắt gói trên L8
+và L7 xác nhận lưu lượng rời đường trực tiếp
+B1--B3 và xuất hiện trở lại trên đường qua B2.
+
+\reportfigure[6cm]{f3_B1toB3}{Bắt gói ICMP trên L8 (B1--B3) trước khi đường trực tiếp bị gián đoạn}{fig:f3-b1-b3-capture}
+
+\reportfigure[6cm]{f3_B2toB3}{Bắt gói ICMP trên L7 (B2--B3) sau khi OSPF chuyển sang đường thay thế}{fig:f3-b2-b3-capture}
+
+\subsection{Khôi phục và nhận xét}
+
+Sau khi \cmd{no shutdown} Fa1/0 trên B1,
+quan hệ láng giềng B1--B3 trở lại trạng thái
+FULL và route trực tiếp metric 2 được cài lại.
+Kết quả cho thấy OSPF hội tụ thành công, trong
+khi các phiên iBGP dùng Loopback0 vẫn được duy trì
+nhờ đường thay thế qua B2.
+
+\reportfigure{f3_B1_restore}{Trạng thái OSPF, route và BGP trên B1 sau khi khôi phục L8}{fig:f3-b1-restore}
+
 
 \section{F4 -- BGP}
 Thử nghiệm được thực hiện hai lần. Khi chỉ tắt đầu A2, B1 có thể chưa nhận biết sự cố vật lý ngay và phiên BGP chỉ hết hạn sau hold timer. Khi tắt cả hai đầu, trạng thái interface và phiên TCP/BGP thường bị xóa nhanh hơn. Nhóm cần ghi số liệu thật và so sánh với timer đang dùng trên router.
