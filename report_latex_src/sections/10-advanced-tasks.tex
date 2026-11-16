@@ -1,28 +1,228 @@
 %==================== NÂNG CAO ====================
 \chapter{Nhiệm vụ nâng cao}
 
+
 \section{N1 -- IP SLA và object tracking trên D1}
+
 \subsection{Mục tiêu}
-Floating static thông thường chỉ phát hiện được khi next hop trực tiếp mất khả năng truy cập. IP SLA chủ động gửi ICMP echo tới một địa chỉ xa qua C1, còn track điều khiển việc cài default route chính. Khi đường xa hỏng dù L10 vẫn up, D1 có thể chuyển sang B2.
+
+Nhiệm vụ N1 nhằm cải thiện cơ chế floating static
+đã triển khai trong F1 bằng cách sử dụng IP SLA
+kết hợp với Object Tracking.
+
+Trong cấu hình floating static thông thường,
+D1 chỉ chuyển sang đường dự phòng khi tuyến
+chính không còn hợp lệ, chẳng hạn khi interface
+Fa0/0 trên D1 bị shutdown.
+
+Tuy nhiên, khi chỉ shutdown Fa1/0 trên C1,
+interface Fa0/0 của D1 vẫn có thể ở trạng thái
+up/up. Trong trường hợp này, D1 có thể tiếp tục
+sử dụng default route qua C1 mặc dù không còn
+truyền dữ liệu thành công.
+
+Để khắc phục, nhóm sử dụng IP SLA gửi các gói
+ICMP Echo định kỳ từ D1 tới địa chỉ
+\code{10.74.34.37} của C1, kết hợp với
+Object Tracking để điều khiển default route.
+
+Khi C1 không phản hồi, Track 1 chuyển sang
+trạng thái Down, khiến default route chính
+bị rút khỏi bảng định tuyến. Khi đó,
+D1 tự động sử dụng tuyến dự phòng qua B2.
+
+\subsection{Cấu hình IP SLA và Object Tracking}
+
+Nhóm sử dụng router Cisco c2691 với IOS 12.4.
+Phiên bản IOS này hỗ trợ cú pháp
+\cmd{ip sla} và \cmd{track ... rtr ... reachability}.
+
+Cấu hình thực tế trên D1 như sau:
 
 \begin{lstlisting}
-! Cú pháp tham khảo, kiểm tra lại theo IOS c2691 đang dùng
-ip sla 10
- icmp-echo 10.74.34.18 source-interface FastEthernet0/0
- frequency 5
-ip sla schedule 10 life forever start-time now
-track 10 ip sla 10 reachability
-!
+! D1-7434
+ip sla 1
+ icmp-echo 10.74.34.37 source-interface FastEthernet0/0
+ frequency 3
+ timeout 1000
+exit
+
+ip sla schedule 1 life forever start-time now
+
+track 1 rtr 1 reachability
+
 no ip route 0.0.0.0 0.0.0.0 10.74.34.37
-ip route 0.0.0.0 0.0.0.0 10.74.34.37 track 10
+ip route 0.0.0.0 0.0.0.0 10.74.34.37 track 1
 ip route 0.0.0.0 0.0.0.0 10.74.34.41 200
 \end{lstlisting}
 
-\noindent Nếu IOS chỉ hỗ trợ cú pháp \cmd{ip sla monitor}, nhóm thay lệnh tương ứng và ghi rõ phiên bản IOS. Địa chỉ đích SLA phải được chọn sao cho kiểm tra đúng ``lỗi ở xa'' mà nhóm muốn phát hiện.
-\reportfigure{evidence-n1-ip-sla}{Bằng chứng N1 -- show ip sla statistics, show track và thử tắt L10 chỉ ở C1}{fig:evidence-n1}
+Trong đó:
+\begin{itemize}
+    \item IP SLA 1 gửi ICMP Echo tới C1
+    mỗi 3 giây, với timeout 1000 ms.
+
+    \item Track 1 giám sát trạng thái
+    reachability của IP SLA 1.
+
+    \item Default route chính qua C1 có AD 1
+    và chỉ được cài đặt khi Track 1 Up.
+
+    \item Default route dự phòng qua B2
+    có AD 200 và được sử dụng khi
+    tuyến chính bị rút.
+\end{itemize}
+
+\subsection{Thử nghiệm và kết quả}
+
+Trong trạng thái bình thường, lệnh
+\cmd{show track 1} cho thấy:
+
+\begin{verbatim}
+Track 1
+  Reachability is Up
+  Latest operation return code: OK
+\end{verbatim}
+
+Bảng định tuyến D1 sử dụng default route chính:
+
+\begin{verbatim}
+S* 0.0.0.0/0 [1/0] via 10.74.34.37
+\end{verbatim}
+
+\reportfigure{N1_IPSLA_up}
+{Trạng thái IP SLA và Track 1 trên D1 trước khi gây lỗi}
+{fig:n1-ipsla-up}
+
+\reportfigure{N1_Attach_track}
+{Default route chính trên D1 được điều khiển bởi Track 1}
+{fig:n1-before}
+
+Tiếp theo, nhóm shutdown liên kết L10
+chỉ tại interface Fa1/0 trên C1,
+giữ interface Fa0/0 trên D1 hoạt động.
+
+Sau khi IP SLA không nhận được phản hồi,
+Track 1 chuyển sang trạng thái Down:
+
+\begin{verbatim}
+Track 1
+  Reachability is Down
+  Latest operation return code: Timeout
+\end{verbatim}
+
+D1 tự động rút default route chính
+và sử dụng tuyến dự phòng:
+
+\begin{verbatim}
+S* 0.0.0.0/0 [200/0] via 10.74.34.41
+\end{verbatim}
+
+Thử nghiệm ping từ LAN-D đến LAN-A
+sau khi chuyển tuyến ghi nhận
+4/5 gói thành công.
+
+Kết quả này xác nhận D1 vẫn có khả năng
+liên lạc qua đường dự phòng B2 sau khi
+đường kết nối tới C1 bị lỗi.
+
+\reportfigure{N1_C1_shutdown}
+{IP SLA phát hiện lỗi đầu xa và D1 chuyển default route sang B2}
+{fig:n1-failure}
+
+\subsection{Khôi phục và kiểm tra}
+
+Sau khi thực hiện \cmd{no shutdown}
+trên Fa1/0 của C1, IP SLA tiếp tục
+nhận phản hồi thành công.
+
+Kết quả kiểm tra trên D1 cho thấy:
+
+\begin{itemize}
+    \item Fa0/0 và Fa0/1 đều up/up.
+    \item IP SLA trả về mã OK.
+    \item Track 1 trở lại trạng thái Up.
+    \item Default route quay về C1 với AD 1.
+    \item Ping LAN-D tới LAN-A đạt 5/5 gói.
+\end{itemize}
+
+\begin{verbatim}
+S* 0.0.0.0/0 [1/0] via 10.74.34.37
+\end{verbatim}
+
+\reportfigure{N1_restored}
+{Track 1, default route chính và kết nối được khôi phục trên D1}
+{fig:n1-restored}
+
+\subsection{So sánh với F1}
+
+\begin{table}[H]
+\centering
+\caption{So sánh floating static và IP SLA}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Tiêu chí}
+& \textbf{F1 -- Floating static}
+& \textbf{N1 -- IP SLA + Track} \\
+\midrule
+
+Thao tác gây lỗi
+& Tắt L10 tại C1 và D1
+& Tắt L10 chỉ tại C1 \\
+
+Fa0/0 trên D1
+& Down
+& Vẫn Up \\
+
+Cơ chế phát hiện
+& Trạng thái interface
+& ICMP Echo định kỳ \\
+
+Tuyến dự phòng
+& B2, AD 200
+& B2, AD 200 \\
+
+Kết quả
+& Chuyển tuyến thành công
+& Chuyển tuyến thành công \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Nhận xét}
+
+Thử nghiệm chứng minh IP SLA kết hợp
+Object Tracking có thể phát hiện lỗi tại
+đầu bên kia của liên kết L10 ngay cả khi
+interface trên D1 vẫn hoạt động.
+
+So với floating static thông thường,
+cơ chế này cho phép D1 chủ động giám sát
+khả năng truy cập next hop và chuyển tuyến
+dựa trên kết quả giám sát.
+
+Trong thử nghiệm, D1 chuyển thành công
+sang B2 khi Track 1 Down và quay lại
+C1 khi Track 1 Up.
+
+Do địa chỉ SLA được chọn là interface
+trực tiếp của C1, thử nghiệm này chứng minh
+khả năng phát hiện lỗi ở đầu xa của L10;
+chưa đánh giá lỗi sâu hơn trong mạng ISP C.
 
 \section{N3 -- Giảm timer BGP trên L4}
-Hai đầu L4 đặt keepalive 10 giây và hold time 30 giây. Nhóm lặp lại F4 khi chỉ tắt một đầu, sau đó so sánh thời gian với cấu hình timer mặc định.
+
+\subsection{Mục tiêu và phương pháp}
+
+Nhiệm vụ N3 đánh giá ảnh hưởng của BGP timer đến
+thời gian phát hiện lỗi một chiều trên L4. Hai đầu
+L4 được cấu hình keepalive 10 giây và hold time
+30 giây. Sau đó, nhóm lặp lại F4 bằng cách chỉ
+shutdown đầu A2, duy trì ping liên tục và ghi lại
+thời điểm mất kết nối, thời điểm khôi phục cùng
+số gói bị mất.
+
+\subsection{Cấu hình}
 
 \begin{lstlisting}
 ! A2-7434
@@ -33,6 +233,8 @@ router bgp 64634
 router bgp 64734
  neighbor 10.74.34.13 timers 10 30
 \end{lstlisting}
+
+\subsection{Kết quả và so sánh}
 
 \begin{table}[H]
 \centering
@@ -48,14 +250,205 @@ Sau N3 & 10/30 & [CHÈN] & [CHÈN] \\
 \end{table}
 \reportfigure{evidence-n3-bgp-timers}{Bằng chứng N3 -- neighbor timers và kết quả làm lại F4}{fig:evidence-n3}
 
-\section{N6 -- Phân tích gói tin bằng Wireshark}
-Nhóm bắt gói trên L4 để quan sát BGP và trên L1 để quan sát RIPv2. Bộ lọc hiển thị gợi ý là \code{bgp} và \code{rip}. Phân tích cần chỉ ra:
-\begin{itemize}
-  \item BGP OPEN: phiên bản, My AS, Hold Time và BGP Identifier.
-  \item BGP UPDATE: NLRI, thuộc tính AS\_PATH và NEXT\_HOP.
-  \item BGP KEEPALIVE: vai trò duy trì phiên.
-  \item RIPv2: địa chỉ multicast đích \code{224.0.0.9}, UDP port 520 và các route entry.
-\end{itemize}
+\begin{notebox}{Dữ liệu N3 chưa hoàn tất}
+Hiện chưa có ảnh \cmd{show ip bgp neighbors}, chuỗi ping hoặc số liệu F4/N3 trong thư mục hình. Vì vậy, bảng và khung hình trên được giữ ở trạng thái chờ, tránh suy diễn kết quả chưa được đo từ project.
+\end{notebox}
 
-\reportfigure[6cm]{evidence-n6-1-bgp-packets}{Bằng chứng N6.1 -- Gói BGP OPEN/UPDATE/KEEPALIVE trên L4}{fig:evidence-n6-1}
-\reportfigure[6cm]{evidence-n6-2-ripv2-packets}{Bằng chứng N6.2 -- Gói RIPv2 trên L1}{fig:evidence-n6-2}
+
+\section{N5 -- Điều khiển đường đi OSPF bằng Cost}
+
+\subsection{Mục tiêu}
+
+Nhiệm vụ N5 nhằm điều khiển lựa chọn đường
+đi trong AS B bằng cách thay đổi OSPF cost.
+
+Trong cấu hình mặc định, B1 sử dụng
+liên kết trực tiếp L8 để đi tới B3,
+do đường này có tổng OSPF cost thấp hơn
+đường đi qua B2.
+
+Mục tiêu của thử nghiệm là khiến lưu lượng
+từ B1 tới B3 đi theo đường:
+
+\begin{center}
+\textbf{B1 $\rightarrow$ B2 $\rightarrow$ B3}
+\end{center}
+
+thay vì đường trực tiếp:
+
+\begin{center}
+\textbf{B1 $\rightarrow$ B3}
+\end{center}
+
+Thử nghiệm được thực hiện bằng cách tăng
+OSPF cost trên L8 mà không shutdown
+bất kỳ interface nào.
+
+\subsection{Trạng thái trước khi thay đổi}
+
+Trước khi cấu hình, nhóm kiểm tra đường
+đến Loopback0 của B3 bằng lệnh:
+
+\begin{lstlisting}
+B1-7434#show ip route 10.174.34.6
+B1-7434#show ip ospf interface FastEthernet1/0
+B1-7434#traceroute 10.174.34.6
+\end{lstlisting}
+
+Kết quả bảng định tuyến cho thấy:
+
+\begin{verbatim}
+Routing entry for 10.174.34.6/32
+Known via "ospf 1", distance 110, metric 2
+
+* 10.74.34.30 via FastEthernet1/0
+\end{verbatim}
+
+Đồng thời, OSPF cost trên interface
+Fa1/0 của B1 bằng 1.
+
+Như vậy, B1 đang chọn đường trực tiếp
+qua L8 để đến B3 với tổng metric bằng 2.
+
+\reportfigure{N5_baseline}
+{Route, OSPF cost và traceroute theo đường trực tiếp B1--B3 trước khi thay đổi}
+{fig:n5-before}
+
+\subsection{Cấu hình điều chỉnh OSPF Cost}
+
+Nhóm tăng cost trên interface Fa1/0
+của B1 từ 1 lên 50:
+
+\begin{lstlisting}
+! B1-7434
+configure terminal
+interface FastEthernet1/0
+ ip ospf cost 50
+exit
+end
+\end{lstlisting}
+
+Việc tăng cost khiến đường trực tiếp
+L8 có chi phí cao hơn đường thay thế
+B1--B2--B3.
+
+Trong thử nghiệm F3 trước đó, khi
+L8 bị shutdown, đường thay thế có
+OSPF metric bằng 21.
+
+Do đó, khi tăng cost L8 lên 50,
+OSPF dự kiến sẽ ưu tiên đường đi
+qua B2 có metric bằng 21.
+
+\subsection{Kiểm tra sau khi thay đổi}
+
+Sau khi điều chỉnh cost, nhóm kiểm tra
+bằng các lệnh:
+
+\begin{lstlisting}
+B1-7434#show ip ospf interface FastEthernet1/0
+B1-7434#show ip route 10.174.34.6
+B1-7434#traceroute 10.174.34.6
+B1-7434#show ip ospf neighbor
+\end{lstlisting}
+
+Sau khi tăng OSPF cost trên interface Fa1/0
+của B1 lên 50, kết quả kiểm tra cho thấy
+B1 lựa chọn tuyến OSPF có metric 21
+qua next hop \code{10.74.34.22} (B2)
+để đến Loopback0 của B3.
+
+Lệnh \cmd{traceroute 10.174.34.6}
+xác nhận các hop lần lượt là
+\code{10.74.34.22} và \code{10.74.34.26},
+tương ứng với đường đi B1--B2--B3.
+
+Đồng thời, interface L8 vẫn ở trạng thái
+up/up và quan hệ OSPF giữa B1 và B3
+vẫn được duy trì.
+
+\reportfigure{N5_after}
+{OSPF cost 50 và đường B1--B2--B3 sau khi điều chỉnh L8}
+{fig:n5-after}
+
+\subsection{So sánh trước và sau}
+
+\begin{table}[H]
+\centering
+\caption{So sánh đường đi OSPF trước và sau N5}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Tiêu chí}
+& \textbf{Trước}
+& \textbf{Sau} \\
+\midrule
+
+OSPF cost trên L8
+& 1 & 50 \\
+
+Next hop từ B1 tới B3
+& 10.74.34.30 & 10.74.34.22 \\
+
+Đường đi
+& B1--B3 & B1--B2--B3 \\
+
+OSPF metric
+& 2 & 21 \\
+
+Trạng thái L8
+& Up & Up \\
+
+OSPF adjacency
+& FULL & FULL \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\subsection{Ảnh hưởng tới lưu lượng giữa các AS}
+
+AS B đóng vai trò mạng transit giữa
+AS A và AS C. Vì vậy, việc thay đổi
+OSPF cost có thể ảnh hưởng tới đường
+đi nội bộ của lưu lượng chuyển tiếp
+giữa các AS.
+
+Khi B1 cần chuyển lưu lượng tới B3,
+đường đi qua B2 có thể được lựa chọn
+thay cho liên kết trực tiếp L8.
+
+Điều này cho phép quản trị viên điều
+khiển lưu lượng dựa trên OSPF cost
+mà không cần ngắt kết nối vật lý.
+
+Tuy nhiên, thay đổi OSPF cost không
+đồng nghĩa với việc thay đổi trực tiếp
+BGP \code{AS\_PATH} hoặc \code{LOCAL\_PREF}.
+Việc thay đổi đường đi nội bộ cũng
+không đảm bảo mọi luồng lưu lượng
+giữa AS A và AS C đều đi qua B2,
+vì còn phụ thuộc vào tuyến BGP
+và next hop được lựa chọn.
+
+Ngoài ra, OSPF cost có tính theo hướng.
+Việc tăng cost trên Fa1/0 của B1
+không nhất thiết thay đổi đường đi
+từ B3 quay về B1.
+
+\subsection{Nhận xét}
+
+Thử nghiệm N5 cho thấy có thể điều chỉnh
+đường đi trong miền OSPF bằng cách
+thay đổi cost trên các interface.
+
+Đối với hướng B1 tới B3, việc tăng
+cost của L8 được thiết kế để chuyển
+đường đi sang B1--B2--B3, trong khi
+liên kết L8 vẫn duy trì hoạt động.
+
+Ảnh kết quả sau cấu hình xác nhận route tới
+Loopback0 của B3 có metric 21 qua
+\code{10.74.34.22}; traceroute cũng đi lần lượt
+qua B2 và B3. Do đó, mục tiêu điều khiển hướng
+B1 tới B3 đã đạt được mà không cần shutdown L8.
