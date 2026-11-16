@@ -1,0 +1,21 @@
+! ON A2:
+configure terminal
+
+router bgp 64634
+  neighbor 10.74.34.14 timers 10 30
+end
+
+! ON B1:
+configure terminal
+
+router bgp 64734
+  neighbor 10.74.34.13 timers 10 30
+end
+
+
+! check timers
+show running-config | section router bgp
+show ip bgp neighbors 10.74.34.14 (or .13 on B1)
+  ! -> find "BGP state = Established" and "hold time is 30, keepalive interval is 10 secconds"
+  ! on A2 to reset eBGP A2-B1
+clear ip bgp 10.74.34.14
