@@ -243,17 +243,31 @@ router bgp 64734
 \toprule
 \textbf{Trường hợp} & \textbf{Keepalive/Hold} & \textbf{Hội tụ (s)} & \textbf{Mất gói} \\
 \midrule
-Trước N3 & [CHÈN] & [CHÈN] & [CHÈN] \\
-Sau N3 & 10/30 & [CHÈN] & [CHÈN] \\
+Trước N3 & 60/180 & 27 & 129 \\
+Sau N3 & 10/30 & 11.39 & 20 \\
 \bottomrule
 \end{tabular}
 \end{table}
-\reportfigure{evidence-n3-bgp-timers}{Bằng chứng N3 -- neighbor timers và kết quả làm lại F4}{fig:evidence-n3}
+\reportfigure{evidence-n3-a2-bgp-timers}{Bằng chứng N3.1 -- cấu hình neighbor timers tại A2}{fig:evidence-n3-1}
+\reportfigure{evidence-n3-b1-bgp-timers}{Bằng chứng N3.2 -- neighbor timers tại B1}{fig:evidence-n3-2}
+\reportfigure{evidence-n3-failover}{Bằng chứng N3.3 -- chuyển tuyến khi lỗi xảy ra}{fig:evidence-n3-3}
+\reportfigure{evidence-n3-ping}{Bằng chứng N3.4 -- chuỗi ping trong quá trình thử nghiệm}{fig:evidence-n3-4}
 
-\begin{notebox}{Dữ liệu N3 chưa hoàn tất}
-Hiện chưa có ảnh \cmd{show ip bgp neighbors}, chuỗi ping hoặc số liệu F4/N3 trong thư mục hình. Vì vậy, bảng và khung hình trên được giữ ở trạng thái chờ, tránh suy diễn kết quả chưa được đo từ project.
-\end{notebox}
+\subsection{Nhận xét}
 
+Việc giảm BGP Hold Time từ 180 giây xuống
+30 giây có thể giúp router phát hiện phiên
+BGP không còn phản hồi sớm hơn.
+
+Tuy nhiên, thời gian hội tụ thực tế còn
+phụ thuộc vào thời điểm phát hiện lỗi,
+quá trình lựa chọn BGP best path và
+khả năng chuyển tiếp lưu lượng theo
+đường dự phòng.
+
+Nhóm đối chiếu kết quả đo trước và sau
+khi giảm timer để đánh giá hiệu quả
+trong môi trường GNS3 Dynamips.
 
 \section{N5 -- Điều khiển đường đi OSPF bằng Cost}
 
