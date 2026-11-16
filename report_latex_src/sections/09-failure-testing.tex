@@ -12,10 +12,10 @@ Với mỗi thử nghiệm, nhóm chạy ping liên tục giữa hai LAN, ghi th
 \textbf{Mã} & \textbf{Cơ chế} & \textbf{Thao tác} & \textbf{Hội tụ (s)} & \textbf{Mất gói} & \textbf{Kết quả} \\
 \midrule
 F1 & Static & Tắt L10 ở cả C1 và D1 & [CHÈN] & [CHÈN] & [CHÈN] \\
-F2 & RIP & Tắt L1 chỉ ở đầu A2 & [CHÈN] & [CHÈN] & [CHÈN] \\
+F2 & RIP & Tắt L1 chỉ ở đầu A2 & 252 & 68\% (342/500) & [CHÈN] \\
 F3 & OSPF & Tắt L8 chỉ ở đầu B1 & [CHÈN] & [CHÈN] & [CHÈN] \\
-F4a & BGP & Tắt L4 chỉ ở đầu A2 & [CHÈN] & [CHÈN] & [CHÈN] \\
-F4b & BGP & Tắt L4 ở cả A2 và B1 & [CHÈN] & [CHÈN] & [CHÈN] \\
+F4a & BGP & Tắt L4 chỉ ở đầu A2 &  &  &  \\
+F4b & BGP & Tắt L4 ở cả A2 và B1 &  &  & [CHÈN] \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -26,12 +26,53 @@ Khi L10 bị tắt ở cả hai đầu, connected route đến \code{10.74.34.36
 
 \section{F2 -- RIPv2}
 Khi chỉ tắt L1 ở đầu A2, đầu A1 trong Dynamips có thể không nhận link-down vật lý. A1 loại route sau khi không nhận cập nhật đủ lâu, vì vậy thời gian quan sát phải được liên hệ với các timer update, invalid, holddown và flush trong output \cmd{show ip protocols}.
-\reportfigure{evidence-f2-rip-failure}{Bằng chứng F2 -- Chuỗi ping, bảng route và timer RIP}{fig:evidence-f2}
+\reportfigure{evidence-f2-rip-before}{Bằng chứng F2a -- Bảng RIP trước khi shutdown L1}{fig:evidence-f2-1}
+\reportfigure{evidence-f2-rip-after}{Bằng chứng F2b -- 	A2 shutdown L1, A1 thay đổi route}{fig:evidence-f2-2}
+\reportfigure{evidence-f2-rip-ping}{Bằng chứng F2c -- Chuỗi ping, thời gian và gói mất}{fig:evidence-f2-3}
 
 \section{F3 -- OSPF}
 Khi tắt L8 ở đầu B1, quan hệ OSPF trên liên kết này hết hiệu lực theo cơ chế hello/dead timer hoặc trạng thái interface ở phía tắt. OSPF tính lại SPF và dùng đường B1--B2--B3. Phiên iBGP B1--B3 dùng Loopback0 nên không nhất thiết bị rớt nếu OSPF vẫn cung cấp đường thay thế; cột Up/Down trong \cmd{show ip bgp summary} là bằng chứng quyết định.
 \reportfigure{evidence-f3-ospf-failure}{Bằng chứng F3 -- Hội tụ OSPF và trạng thái phiên iBGP}{fig:evidence-f3}
 
 \section{F4 -- BGP}
-Thử nghiệm được thực hiện hai lần. Khi chỉ tắt đầu A2, B1 có thể chưa nhận biết sự cố vật lý ngay và phiên BGP chỉ hết hạn sau hold timer. Khi tắt cả hai đầu, trạng thái interface và phiên TCP/BGP thường bị xóa nhanh hơn. Nhóm cần ghi số liệu thật và so sánh với timer đang dùng trên router.
-\reportfigure{evidence-f4-bgp-failure}{Bằng chứng F4 -- So sánh tắt một đầu và tắt hai đầu L4}{fig:evidence-f4}
+
+\begin{table}[H]
+\centering
+\caption{So sánh kết quả thử lỗi BGP trên L4}
+\label{tab:f4-comparison}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Thử nghiệm} &
+\textbf{Hội tụ (s)} &
+\textbf{Mất gói} &
+\textbf{Đường sau hội tụ} \\
+\midrule
+F4a -- Tắt L4 chỉ tại A2
+& 27 & 129 & ISP C \\
+F4b -- Tắt L4 tại A2 và B1
+& 11 & 8 & ISP C \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\reportfigure{evidence-f4-one-end-after}{Bằng chứng F4a -- A3 chuyển sang ISP C}{fig:f4a-after}
+
+\reportfigure{evidence-f4-one-end-ping}{Bằng chứng F4a -- Kết quả ping khi tắt một đầu L4}{fig:f4a-ping}
+
+\reportfigure{evidence-f4-both-ends-after}{Bằng chứng F4b -- A3 chuyển sang ISP C}{fig:f4b-after}
+
+\reportfigure{evidence-f4-both-ends-ping}{Bằng chứng F4b -- Kết quả ping khi tắt hai đầu L4}{fig:f4b-ping}
+
+\subsection{Giải thích sự khác nhau}
+
+Kết quả đo cho thấy khi chỉ tắt L4 tại A2, thời gian hội tụ là 27 giây và có
+129 gói ping bị mất. Trong khi đó, khi tắt L4 tại cả A2 và B1, thời gian
+hội tụ giảm xuống còn 11 giây và số gói mất giảm còn 8.
+
+Sự khác biệt đến từ cơ chế phát hiện lỗi liên kết. Trong môi trường GNS3 Dynamips,
+khi chỉ shutdown cổng tại A2, B1 có thể vẫn nhận thấy interface ở trạng thái up.
+Do đó, B1 chưa phát hiện ngay phiên BGP bị gián đoạn và có thể phải chờ cơ chếphát hiện lỗi hoặc BGP hold timer.
+
+Ngược lại, khi shutdown cả hai đầu L4, A2 và B1 đều nhận biết trạng thái
+interface down tại phía mình. Các phiên BGP liên quan được xử lý
+nhanh hơn, giúp mạng chuyển sang đường dự phòng qua ISP C sớm hơn.
