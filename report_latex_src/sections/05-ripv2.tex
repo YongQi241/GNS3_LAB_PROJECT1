@@ -4,30 +4,61 @@
 \section{Thiết kế và cấu hình}
 RIPv2 chạy trên A1, A2 và A3. Tính năng auto-summary bị tắt để các prefix có subnet mask được quảng bá chính xác. Nhóm dùng \cmd{passive-interface default} rồi chỉ mở gửi cập nhật trên L1--L3; nhờ đó RIP không phát bản tin sang AS B hoặc AS C. Loopback0 và LAN-A vẫn được quảng bá dù interface ở trạng thái passive.
 
-\begin{lstlisting}
-! Khung chung; điều chỉnh interface nội bộ theo từng router
+% Cau hinh quang ba default route trong RIPv2
+
+% A2-7434 va A3-7434
+\begin{ios}
 router rip
  version 2
- no auto-summary
- network 10.0.0.0
  passive-interface default
  no passive-interface FastEthernet0/0
  no passive-interface FastEthernet0/1
-
-! A2-7434: default chính hướng B1
-ip route 0.0.0.0 0.0.0.0 10.74.34.14
-router rip
+ network 10.0.0.0
  default-information originate
+ no auto-summary
+\end{ios}
 
-! A3-7434: default hướng C1
-ip route 0.0.0.0 0.0.0.0 10.74.34.18
-router rip
- default-information originate
-\end{lstlisting}
+\subsection*{Quảng bá tuyến mặc định trong RIP}
 
-\begin{notebox}{Hai default route trong RIP}
-A2 và A3 cùng quảng bá default route, vì vậy A1 có thể học hai đường có cùng metric và cân bằng tải tùy trạng thái mạng. Ở phần chính sách BGP, lựa chọn ISP chính được thực hiện tại các router biên bằng thuộc tính BGP; nhóm cần đối chiếu traceroute thực tế để mô tả chính xác hành vi từ LAN-A.
-\end{notebox}
+Trên hai router biên A2 và A3, nhóm sử dụng
+lệnh \cmd{default-information originate}
+để cấu hình quảng bá tuyến mặc định
+vào miền RIPv2.
+
+Nhóm không cấu hình static default route
+trên A2 và A3. Việc lựa chọn đường đi tới
+các LAN ngoài AS A được xử lý thông qua BGP
+trên hai router biên.
+
+Kết quả kiểm tra bằng lệnh
+\cmd{show ip route 0.0.0.0} cho thấy
+A1 học được tuyến mặc định qua RIPv2:
+
+\begin{ios}
+R* 0.0.0.0/0 [120/1] via 10.74.34.6,
+   FastEthernet0/1
+\end{ios}
+
+Next hop 10.74.34.6 tương ứng với
+interface Fa0/0 của A3 trên liên kết L2.
+
+Trên A2, nhóm ghi nhận một tuyến mặc định
+học từ A3 qua next hop 10.74.34.10.
+
+Trong khi đó, A3 không có default route
+được cài đặt trong bảng định tuyến tại
+thời điểm kiểm tra.
+
+Như vậy, cấu hình đã có cơ chế
+default-information originate trên cả
+hai router biên; bảng định tuyến
+thực tế của A1 hiện chọn tuyến qua A3.
+
+Việc lựa chọn ISP B hay ISP C đối với
+những prefix đã học qua BGP phụ thuộc
+vào chính sách BGP tại router biên.
+Do đó, không thể chỉ dựa vào default
+route trên A1 để kết luận ISP nào được chọn.
 
 \section{Kết quả kiểm chứng}
 \reportfigure{evidence-b-1-a1-rip-routes}{Bằng chứng B.1 -- show ip route rip trên A1-7434}{fig:evidence-b-1}

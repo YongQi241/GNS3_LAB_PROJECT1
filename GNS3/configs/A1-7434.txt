@@ -1,11 +1,9 @@
-Current configuration : 1300 bytes
-!
 version 12.4
 service timestamps debug datetime msec
 service timestamps log datetime msec
 no service password-encryption
 !
-hostname D1-7434
+hostname A1-7434
 !
 boot-start-marker
 boot-end-marker
@@ -56,21 +54,21 @@ ip tcp synwait-time 5
 !
 !
 interface Loopback0
- ip address 10.174.34.8 255.255.255.255
+ ip address 10.174.34.1 255.255.255.255
 !
 interface Loopback1
- description LAN-D
- ip address 10.174.134.193 255.255.255.192
+ description LAN-A
+ ip address 10.174.134.1 255.255.255.192
 !
 interface FastEthernet0/0
- description L10-to-C1-primary
- ip address 10.74.34.38 255.255.255.252
+ description L1-TO-A2
+ ip address 10.74.34.1 255.255.255.252
  duplex auto
  speed auto
 !
 interface FastEthernet0/1
- description L11-to-C2-backup
- ip address 10.74.34.42 255.255.255.252
+ description L2-TO-A3
+ ip address 10.74.34.5 255.255.255.252
  duplex auto
  speed auto
 !
@@ -80,9 +78,15 @@ interface FastEthernet1/0
  duplex auto
  speed auto
 !
+router rip
+ version 2
+ passive-interface default
+ no passive-interface FastEthernet0/0
+ no passive-interface FastEthernet0/1
+ network 10.0.0.0
+ no auto-summary
+!
 ip forward-protocol nd
-ip route 0.0.0.0 0.0.0.0 10.74.34.37
-ip route 0.0.0.0 0.0.0.0 10.74.34.41 200
 !
 !
 no ip http server

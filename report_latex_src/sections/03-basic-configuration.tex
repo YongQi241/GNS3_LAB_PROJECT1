@@ -4,7 +4,7 @@
 \section{Phương pháp thực hiện}
 Trên mỗi router, nhóm đặt hostname, gán địa chỉ cho các cổng FastEthernet theo Bảng~\ref{tab:links}, tạo Loopback0 và Loopback1 khi được yêu cầu, sau đó bật cổng bằng \cmd{no shutdown}. Ví dụ khung cấu hình cho A1:
 
-\begin{lstlisting}
+\begin{ios}
 hostname A1-7434
 !
 interface Loopback0
@@ -19,7 +19,7 @@ interface FastEthernet0/1
  description L2-to-A3-7434
  ip address 10.74.34.5 255.255.255.252
  no shutdown
-\end{lstlisting}
+\end{ios}
 
 \section{Kiểm chứng}
 Nhóm kiểm tra trạng thái lớp 3 bằng \cmd{show ip interface brief}, sau đó ping địa chỉ của router đối diện trên từng liên kết L1--L11. Tất cả cổng tham gia phải ở trạng thái \code{up/up}.

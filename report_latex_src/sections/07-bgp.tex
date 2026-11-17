@@ -25,7 +25,7 @@ iBGP & B2 & B3 & 10.174.34.5 / .6 \\
 \section{Xử lý NEXT\_HOP}
 Nhóm sử dụng \cmd{next-hop-self} trên các phiên iBGP. Khi một router biên học prefix từ eBGP rồi quảng bá qua iBGP, next hop được đổi thành Loopback0 của chính router biên. Router nội bộ có route IGP đến Loopback0 nên có thể chuyển tiếp gói tin đúng cách. Phương án này tránh phải đưa các mạng liên-AS vào IGP.
 
-\begin{lstlisting}
+\begin{ios}
 ! Ví dụ A2-7434
 router bgp 64634
  no synchronization
@@ -34,7 +34,7 @@ router bgp 64634
  neighbor 10.174.34.3 update-source Loopback0
  neighbor 10.174.34.3 next-hop-self
  network 10.174.134.0 mask 255.255.255.192
-\end{lstlisting}
+\end{ios}
 
 \section{Quảng bá bốn LAN}
 Chỉ bốn prefix sau được đưa vào BGP:

@@ -1,11 +1,9 @@
-Current configuration : 1723 bytes
-!
 version 12.4
 service timestamps debug datetime msec
 service timestamps log datetime msec
 no service password-encryption
 !
-hostname A3-7434
+hostname A2-7434
 !
 boot-start-marker
 boot-end-marker
@@ -56,23 +54,23 @@ ip tcp synwait-time 5
 !
 !
 interface Loopback0
- ip address 10.174.34.3 255.255.255.255
+ ip address 10.174.34.2 255.255.255.255
 !
 interface FastEthernet0/0
- description L2-TO-A1
- ip address 10.74.34.6 255.255.255.252
+ description L1-TO-A1
+ ip address 10.74.34.2 255.255.255.252
  duplex auto
  speed auto
 !
 interface FastEthernet0/1
- description L3-TO-A2
- ip address 10.74.34.10 255.255.255.252
+ description L3-TO-A3
+ ip address 10.74.34.9 255.255.255.252
  duplex auto
  speed auto
 !
 interface FastEthernet1/0
- description L5-TO-C1
- ip address 10.74.34.17 255.255.255.252
+ description L4-TO-B1
+ ip address 10.74.34.13 255.255.255.252
  duplex auto
  speed auto
 !
@@ -89,12 +87,15 @@ router bgp 64634
  no synchronization
  bgp log-neighbor-changes
  network 10.174.134.0 mask 255.255.255.192
- neighbor 10.74.34.18 remote-as 64834
- neighbor 10.74.34.18 description EBGP-TO-C1
- neighbor 10.174.34.2 remote-as 64634
- neighbor 10.174.34.2 description IBGP-TO-A2
- neighbor 10.174.34.2 update-source Loopback0
- neighbor 10.174.34.2 next-hop-self
+ neighbor 10.74.34.14 remote-as 64734
+ neighbor 10.74.34.14 description EBGP-TO-B1
+ neighbor 10.74.34.14 timers 10 30
+ neighbor 10.74.34.14 route-map ISP-B-IN in
+ neighbor 10.74.34.14 route-map ONLY-LAN-A-OUT out
+ neighbor 10.174.34.3 remote-as 64634
+ neighbor 10.174.34.3 description IBGP-TO-A3
+ neighbor 10.174.34.3 update-source Loopback0
+ neighbor 10.174.34.3 next-hop-self
  no auto-summary
 !
 ip forward-protocol nd
@@ -103,9 +104,17 @@ ip forward-protocol nd
 no ip http server
 no ip http secure-server
 !
+!
+ip prefix-list ONLY-LAN-A seq 5 permit 10.174.134.0/26
 no cdp log mismatch duplex
 !
 !
+!
+route-map ISP-B-IN permit 10
+ set local-preference 200
+!
+route-map ONLY-LAN-A-OUT permit 10
+ match ip address prefix-list ONLY-LAN-A
 !
 !
 !

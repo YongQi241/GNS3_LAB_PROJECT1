@@ -1,42 +1,213 @@
+
 %==================== PHẦN E ====================
 \chapter{Phần E -- Chính sách BGP cho AS A}
 
 \section{Mục tiêu chính sách}
-AS A phải ưu tiên ISP B cho lưu lượng đi ra và khiến các AS khác ưu tiên đi vào AS A qua ISP B. Đồng thời, AS A chỉ được quảng bá LAN-A, không được trở thành transit giữa B và C.
+
+AS A là khách hàng multihomed, kết nối với hai
+nhà cung cấp dịch vụ Internet là ISP B và ISP C.
+
+Nhóm triển khai ba chính sách BGP:
+\begin{itemize}
+    \item Ưu tiên ISP B cho lưu lượng đi ra khỏi AS A,
+    sử dụng thuộc tính LOCAL\_PREF.
+
+    \item Khuyến khích các AS khác đi vào AS A
+    thông qua ISP B bằng AS\_PATH prepending
+    trên đường quảng bá sang ISP C.
+
+    \item Ngăn AS A trở thành mạng transit giữa
+    hai ISP bằng cách chỉ quảng bá LAN-A ra ngoài.
+\end{itemize}
 
 \section{Lưu lượng đi ra}
-Tại A2, route-map áp dụng inbound cho neighbor B1 đặt Local Preference bằng 200. Giá trị mặc định của đường học từ C ở A3 là 100, nên toàn AS A ưu tiên các route đi qua B sau khi trao đổi iBGP.
 
-\begin{lstlisting}
+Trên A2, nhóm áp dụng route-map
+\cmd{ISP-B-IN} theo hướng inbound
+đối với neighbor B1 (10.74.34.14).
+
+Route-map đặt LOCAL\_PREF bằng 200 cho
+các tuyến học từ ISP B.
+
+Trên A3, các tuyến nhận trực tiếp từ ISP C
+được đặt LOCAL\_PREF bằng 100 thông qua
+route-map \cmd{ISP-C-IN}.
+
+Do LOCAL\_PREF lớn hơn được ưu tiên,
+AS A lựa chọn ISP B làm đường chính
+cho các prefix có thể đi qua cả hai ISP.
+
+\begin{ios}
 ! A2-7434
-route-map FROM-B permit 10
+route-map ISP-B-IN permit 10
  set local-preference 200
+
 router bgp 64634
- neighbor 10.74.34.14 route-map FROM-B in
-\end{lstlisting}
-
-\section{Lưu lượng đi vào và chống transit}
-A3 prepend AS 64634 khi quảng bá LAN-A sang C1, làm AS\_PATH qua C dài hơn đường qua B. Prefix-list chỉ cho phép LAN-A được quảng bá ra từng ISP; nhờ đó các route học từ ISP này không bị truyền sang ISP kia.
-
-\begin{lstlisting}
-! Dùng trên A2 và A3 để chỉ quảng bá LAN-A
-ip prefix-list OWN-LAN seq 5 permit 10.174.134.0/26
-
-! A2-7434
-router bgp 64634
- neighbor 10.74.34.14 prefix-list OWN-LAN out
+ neighbor 10.74.34.14 route-map ISP-B-IN in
 
 ! A3-7434
-route-map TO-C permit 10
- match ip address prefix-list OWN-LAN
- set as-path prepend 64634 64634 64634
-router bgp 64634
- neighbor 10.74.34.18 route-map TO-C out
-\end{lstlisting}
+route-map ISP-C-IN permit 10
+ set local-preference 100
 
-\begin{notebox}{Điểm cần đối chiếu khi chụp bằng chứng}
-Sau khi áp chính sách, ký hiệu best path trong bảng BGP của A2/A3 phải phù hợp với đường qua B. Output \cmd{advertised-routes} của hai router biên chỉ được chứa LAN-A. Traceroute hai chiều cần được giải thích theo từng hop thực tế, không chỉ dựa vào cấu hình dự kiến.
-\end{notebox}
+router bgp 64634
+ neighbor 10.74.34.18 route-map ISP-C-IN in
+\end{ios}
+
+Các thuộc tính LOCAL\_PREF được trao đổi
+giữa A2 và A3 qua phiên iBGP, cho phép
+hai router biên thống nhất ưu tiên đường
+đi qua ISP B.
+
+\section{Lưu lượng đi vào và chống transit}
+
+Để khuyến khích lưu lượng từ AS C đi
+vào AS A thông qua ISP B, nhóm thực hiện
+AS\_PATH prepending trên A3.
+
+Khi quảng bá LAN-A sang C1, A3 bổ sung
+hai lần AS 64634 vào AS\_PATH.
+Tính cả AS 64634 được thêm bởi eBGP,
+C1 nhận đường trực tiếp qua A3
+với AS\_PATH gồm ba lần 64634.
+
+Đồng thời, nhóm áp dụng prefix-list
+\cmd{ONLY-LAN-A} trên hai router biên
+A2 và A3, chỉ cho phép quảng bá
+prefix 10.174.134.0/26 ra các ISP.
+
+Nhờ đó, các tuyến học từ ISP B
+không bị quảng bá tiếp sang ISP C
+và ngược lại, ngăn AS A trở thành
+mạng transit giữa hai ISP.
+
+\begin{ios}
+! Prefix-list tren A2 va A3
+ip prefix-list ONLY-LAN-A seq 5 permit 10.174.134.0/26
+
+! A2-7434
+route-map ONLY-LAN-A-OUT permit 10
+ match ip address prefix-list ONLY-LAN-A
+
+router bgp 64634
+ neighbor 10.74.34.14 route-map ONLY-LAN-A-OUT out
+
+! A3-7434
+route-map ISP-C-OUT permit 10
+ match ip address prefix-list ONLY-LAN-A
+ set as-path prepend 64634 64634
+
+router bgp 64634
+ neighbor 10.74.34.18 route-map ISP-C-OUT out
+\end{ios}
+
+\section{Kết quả kiểm chứng chính sách}
+
+\subsection{Ưu tiên đường đi ra qua ISP B}
+
+Kết quả lệnh \cmd{show ip bgp 10.174.134.128}
+trên A2 cho thấy tuyến đến LAN-C được chọn
+qua next hop 10.74.34.14 (B1).
+
+Tuyến có LOCAL\_PREF bằng 200
+và AS\_PATH là 64734 64834.
+
+Trên A3, cùng prefix này có hai đường:
+\begin{itemize}
+    \item Qua A2: LOCAL\_PREF 200,
+    AS\_PATH 64734 64834.
+
+    \item Trực tiếp qua C1: LOCAL\_PREF 100,
+    AS\_PATH 64834.
+\end{itemize}
+
+BGP chọn đường qua A2 dù AS\_PATH
+dài hơn, vì LOCAL\_PREF được xét
+trước độ dài AS\_PATH trong quá trình
+lựa chọn best path.
+
+Kết quả xác nhận chính sách ưu tiên
+ISP B đang hoạt động đúng.
+
+\subsection{Ưu tiên lưu lượng đi vào qua ISP B}
+
+Trên C1, lệnh
+\cmd{show ip bgp 10.174.134.0}
+cho thấy hai đường tới LAN-A:
+
+\begin{itemize}
+    \item Qua B3: AS\_PATH 64734 64634.
+
+    \item Qua A3: AS\_PATH 64634 64634 64634.
+\end{itemize}
+
+C1 lựa chọn đường qua B3 làm best path
+do AS\_PATH ngắn hơn, trong khi
+LOCAL\_PREF của hai đường bằng nhau.
+
+Kết quả chứng minh AS\_PATH prepending
+đã làm đường trực tiếp qua ISP C
+kém ưu tiên hơn đường đi qua ISP B.
+
+\subsection{Kiểm tra chống transit}
+
+Nhóm sử dụng các lệnh sau:
+
+\begin{ios}
+! A2-7434
+show ip bgp neighbors 10.74.34.14 advertised-routes
+
+! A3-7434
+show ip bgp neighbors 10.74.34.18 advertised-routes
+\end{ios}
+
+Sau khi áp dụng và làm mới chính sách
+quảng bá, kết quả kiểm tra cho thấy
+mỗi router biên chỉ quảng bá
+prefix 10.174.134.0/26 (LAN-A)
+sang ISP tương ứng.
+
+Các prefix LAN-B, LAN-C và LAN-D
+không được xuất ra ISP bên ngoài
+thông qua chính sách này.
+
+\subsection{Kiểm tra đường đi bằng traceroute}
+
+Nhóm thực hiện traceroute hai chiều:
+
+\begin{ios}
+! A1-7434
+traceroute 10.174.134.129 source Loopback1
+
+! C1-7434
+traceroute 10.174.134.1 source Loopback1
+\end{ios}
+
+Kết quả thử nghiệm chính sách BGP
+cho thấy lưu lượng giữa LAN-A và LAN-C
+được chuyển tiếp thông qua AS B,
+phù hợp với mục tiêu ưu tiên ISP B.
+
+Đường đi nội bộ qua AS B có thể thay đổi
+khi thực hiện N5, do OSPF cost trên
+liên kết L8 được tăng từ 1 lên 50.
+Thay đổi này không đồng nghĩa với việc
+thay đổi lựa chọn ISP của chính sách BGP.
+
+\subsection{Nhận xét}
+
+Kết quả kiểm chứng cho thấy nhóm đã
+triển khai thành công ba chính sách BGP.
+
+LOCAL\_PREF điều khiển lưu lượng đi ra
+khỏi AS A, AS\_PATH prepending tác động
+đến lựa chọn đường đi vào từ AS C,
+còn prefix-list kết hợp route-map
+ngăn AS A quảng bá các tuyến không
+thuộc sở hữu của mình sang ISP khác.
+
+Các kết quả trong bảng BGP và traceroute
+phù hợp với mục tiêu chính sách đặt ra.
+
 
 \reportfigure{evidence-e-1-a2-bgp-before-policy}{Bằng chứng E.1 -- show ip bgp trên A2 trước chính sách}{fig:evidence-e-1}
 \reportfigure{evidence-e-1-a3-bgp-before-policy}{Bằng chứng E.1 -- show ip bgp trên A3 trước chính sách}{fig:evidence-e-2}

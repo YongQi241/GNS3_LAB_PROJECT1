@@ -1,11 +1,9 @@
-Current configuration : 1633 bytes
-!
 version 12.4
 service timestamps debug datetime msec
 service timestamps log datetime msec
 no service password-encryption
 !
-hostname C1-7434
+hostname A1-7434
 !
 boot-start-marker
 boot-end-marker
@@ -56,43 +54,39 @@ ip tcp synwait-time 5
 !
 !
 interface Loopback0
- ip address 10.174.34.7 255.255.255.255
+ ip address 10.174.34.1 255.255.255.255
 !
 interface Loopback1
- description LAN-C
- ip address 10.174.134.129 255.255.255.192
+ description LAN-A
+ ip address 10.174.134.1 255.255.255.192
 !
 interface FastEthernet0/0
- description L9-TO-B3
- ip address 10.74.34.34 255.255.255.252
+ description L1-TO-A2
+ ip address 10.74.34.1 255.255.255.252
  duplex auto
  speed auto
 !
 interface FastEthernet0/1
- description L5-TO-A3
- ip address 10.74.34.18 255.255.255.252
+ description L2-TO-A3
+ ip address 10.74.34.5 255.255.255.252
  duplex auto
  speed auto
 !
 interface FastEthernet1/0
- description L10-TO-D1
- ip address 10.74.34.37 255.255.255.252
+ no ip address
+ shutdown
  duplex auto
  speed auto
 !
-router bgp 64834
- no synchronization
- bgp log-neighbor-changes
- network 10.174.134.128 mask 255.255.255.192
- network 10.174.134.192 mask 255.255.255.192
- neighbor 10.74.34.17 remote-as 64634
- neighbor 10.74.34.17 description EBGP-TO-A3
- neighbor 10.74.34.33 remote-as 64734
- neighbor 10.74.34.33 description EBGP-TO-B3
+router rip
+ version 2
+ passive-interface default
+ no passive-interface FastEthernet0/0
+ no passive-interface FastEthernet0/1
+ network 10.0.0.0
  no auto-summary
 !
 ip forward-protocol nd
-ip route 10.174.134.192 255.255.255.192 10.74.34.38
 !
 !
 no ip http server

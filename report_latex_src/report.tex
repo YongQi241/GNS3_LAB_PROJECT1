@@ -6,10 +6,10 @@
 \usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.8cm,right=2.2cm]{geometry}
 \usepackage{fontspec}
 \defaultfontfeatures{Ligatures=TeX}
-% Dùng font có sẵn trên Windows để tránh phụ thuộc gói font MiKTeX bổ sung.
+% Font đơn cách hỗ trợ tiếng Việt trong các khối lệnh.
 \setmainfont{Times New Roman}
 \setsansfont{Arial}
-\setmonofont{Consolas}[Scale=0.82]
+\setmonofont{Consolas}[Scale=MatchLowercase]
 \usepackage[vietnamese]{babel}
 \usepackage{microtype}
 \usepackage{setspace}
@@ -18,8 +18,8 @@
 \graphicspath{{figures/}}
 \usepackage{booktabs,longtable,tabularx,array,multirow}
 \usepackage[table]{xcolor}
+\usepackage{fvextra}
 \usepackage{enumitem}
-\usepackage{listings}
 \usepackage[most]{tcolorbox}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
@@ -31,7 +31,7 @@
 \definecolor{primary}{HTML}{174A7E}
 \definecolor{accent}{HTML}{D97706}
 \definecolor{lightblue}{HTML}{EAF2F8}
-\definecolor{lightgray}{HTML}{F4F6F7}
+\definecolor{lightgray}{gray}{0.95}
 \definecolor{darkgray}{HTML}{374151}
 
 \hypersetup{
@@ -61,19 +61,14 @@
 \setlist[enumerate]{leftmargin=1.7em,itemsep=0.25em}
 \renewcommand{\arraystretch}{1.18}
 
-\lstdefinestyle{ios}{
-  basicstyle=\ttfamily\small,
-  backgroundcolor=\color{lightgray},
+\DefineVerbatimEnvironment{ios}{Verbatim}{
+  fontsize=\small,
+  backgroundcolor=lightgray,
   frame=single,
   rulecolor=\color{gray!45},
   breaklines=true,
-  keepspaces=true,
-  columns=fullflexible,
-  showstringspaces=false,
-  xleftmargin=0.4em,
-  framexleftmargin=0.4em
+  framesep=2mm
 }
-\lstset{style=ios}
 
 \newtcolorbox{evidencebox}[1]{
   enhanced,breakable,colback=accent!4,colframe=accent,

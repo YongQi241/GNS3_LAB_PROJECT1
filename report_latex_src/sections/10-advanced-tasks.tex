@@ -39,7 +39,7 @@ Phiên bản IOS này hỗ trợ cú pháp
 
 Cấu hình thực tế trên D1 như sau:
 
-\begin{lstlisting}
+\begin{ios}
 ! D1-7434
 ip sla 1
  icmp-echo 10.74.34.37 source-interface FastEthernet0/0
@@ -54,7 +54,7 @@ track 1 rtr 1 reachability
 no ip route 0.0.0.0 0.0.0.0 10.74.34.37
 ip route 0.0.0.0 0.0.0.0 10.74.34.37 track 1
 ip route 0.0.0.0 0.0.0.0 10.74.34.41 200
-\end{lstlisting}
+\end{ios}
 
 Trong đó:
 \begin{itemize}
@@ -224,7 +224,7 @@ số gói bị mất.
 
 \subsection{Cấu hình}
 
-\begin{lstlisting}
+\begin{ios}
 ! A2-7434
 router bgp 64634
  neighbor 10.74.34.14 timers 10 30
@@ -232,7 +232,7 @@ router bgp 64634
 ! B1-7434
 router bgp 64734
  neighbor 10.74.34.13 timers 10 30
-\end{lstlisting}
+\end{ios}
 
 \subsection{Kết quả và so sánh}
 
@@ -303,11 +303,11 @@ bất kỳ interface nào.
 Trước khi cấu hình, nhóm kiểm tra đường
 đến Loopback0 của B3 bằng lệnh:
 
-\begin{lstlisting}
+\begin{ios}
 B1-7434#show ip route 10.174.34.6
 B1-7434#show ip ospf interface FastEthernet1/0
 B1-7434#traceroute 10.174.34.6
-\end{lstlisting}
+\end{ios}
 
 Kết quả bảng định tuyến cho thấy:
 
@@ -333,14 +333,14 @@ qua L8 để đến B3 với tổng metric bằng 2.
 Nhóm tăng cost trên interface Fa1/0
 của B1 từ 1 lên 50:
 
-\begin{lstlisting}
+\begin{ios}
 ! B1-7434
 configure terminal
 interface FastEthernet1/0
  ip ospf cost 50
 exit
 end
-\end{lstlisting}
+\end{ios}
 
 Việc tăng cost khiến đường trực tiếp
 L8 có chi phí cao hơn đường thay thế
@@ -359,12 +359,12 @@ qua B2 có metric bằng 21.
 Sau khi điều chỉnh cost, nhóm kiểm tra
 bằng các lệnh:
 
-\begin{lstlisting}
+\begin{ios}
 B1-7434#show ip ospf interface FastEthernet1/0
 B1-7434#show ip route 10.174.34.6
 B1-7434#traceroute 10.174.34.6
 B1-7434#show ip ospf neighbor
-\end{lstlisting}
+\end{ios}
 
 Sau khi tăng OSPF cost trên interface Fa1/0
 của B1 lên 50, kết quả kiểm tra cho thấy

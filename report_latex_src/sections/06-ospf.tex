@@ -4,7 +4,7 @@
 \section{Thiết kế và cấu hình}
 Ba router B1, B2, B3 chạy OSPF process 1 trong area 0. Router ID được đặt bằng địa chỉ Loopback0. Chỉ L6--L8, Loopback0 và LAN-B tham gia OSPF; L4, L9 và L11 không chạy OSPF.
 
-\begin{lstlisting}
+\begin{ios}
 ! B1-7434
 router ospf 1
  router-id 10.174.34.4
@@ -30,7 +30,7 @@ router ospf 1
  network 10.174.34.6 0.0.0.0 area 0
  network 10.74.34.24 0.0.0.3 area 0
  network 10.74.34.28 0.0.0.3 area 0
-\end{lstlisting}
+\end{ios}
 
 \section{Kết quả kiểm chứng}
 Mỗi cặp router nối trực tiếp trong AS B phải hình thành quan hệ láng giềng trạng thái FULL. B2 phải học các prefix OSPF từ B1/B3 và LAN-B phải xuất hiện đúng mask /26.
